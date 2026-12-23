@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs';
+import { expect, doctor, freeSlot, loaded, nav, pickTomorrow, sheet, start, test } from './fixtures.mjs';
+
+test('find a doctor, pick a time, give a name, then calendar, move and cancel', async ({ page, db }) => {
+  await page.goto('/');
+  await loaded(page);
+  await page.getByRole('group', { name: 'Field' }).getByRole('button', { name: 'Cardiology' }).click();
+  await expect(page.getByRole('list', { name: 'Doctors' }).getByRole('listitem')).toHaveCount(1);
+  expect(db.calls).toEqual([]); // looking needs no account
+  await doctor(page, 'Baig').click();
+  await expect(page).toHaveURL('/appointments/book?doctor_id=2');
+  await expect(sheet(page).getByRole('button', { name: 'Choose a time' })).toBeDisabled();
+  await pickTomorrow(page);
+  await sheet(page).getByRole('radio', { name: 'Telehealth' }).check();
+  await sheet(page).getByRole('button', { name: /^Book \w{3} \d+ \w{3}, \d\d:\d\d$/ }).click();
+  await expect(sheet(page)).toContainText('No email or password. You get a private demo clinic that is deleted after 24 hours.');
+  await expect(sheet(page)).toContainText('Do not enter real health information.');
+  await sheet(page).getByLabel('Your name (a made-up one is fine)').fill('Ada Visitor');
+  await sheet(page).getByRole('button', { name: 'Start demo' }).click();
+
+  await expect(sheet(page).getByRole('heading', { name: 'You are booked' })).toBeFocused();
+  await expect(sheet(page)).toContainText(/General Checkup with Dr\. Sample Baig, \w+ \d+ \w+ at \d\d:\d\d, Telehealth\./);
+  const download = page.waitForEvent('download');
+  await sheet(page).getByRole('button', { name: 'Add to calendar' }).click();
+  expect(readFileSync(await (await download).path(), 'utf8')).toContain('SUMMARY:Demo: General Checkup with Dr. Sample Baig');
+  await sheet(page).getByRole('button', { name: 'See my appointments' }).click();
+
+  await expect(page).toHaveURL('/appointments/history');
+  await expect(sheet(page)).toBeHidden();
+  const next = page.locator('.next');
+  await expect(next).toContainText('General Checkup'); // today 16:30, from start_demo, or the new one
+  const mine = page.locator('.next, .row-item').filter({ hasText: 'Telehealth' });
+  await mine.getByRole('link', { name: /^Move/ }).click();
+  await expect(page).toHaveURL(/\/appointments\/reschedule\?id=\d+$/);
+  await sheet(page).locator('input[name="day"]').nth(3).check();
+  await freeSlot(page).check();
+  await sheet(page).getByRole('button', { name: /^Move to / }).click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(page.locator('.toast')).toContainText('Moved to');
+  await expect(mine).toContainText(/rescheduled/i);
+  await mine.getByRole('button', { name: /^Cancel/ }).click();
+  await sheet(page).getByRole('button', { name: 'Cancel appointment' }).click();
+  await expect(mine).toHaveCount(0);
+});
+
+test('check in today, read notifications, end the demo', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-15T09:00:00Z'));
+  await start(page);
+  const next = page.locator('.next');
+  await next.getByRole('link', { name: /^Check in/ }).click();
+  await expect(page).toHaveURL(/\/checkin\/\d+$/);
+  await sheet(page).getByRole('button', { name: 'Check in now' }).click();
+  await expect(sheet(page).getByRole('heading', { name: 'You are checked in' })).toBeVisible();
+  await sheet(page).getByRole('button', { name: 'Your appointments' }).click();
+  await expect(page).toHaveURL('/appointments/history');
+  await expect(page.getByText('You have no upcoming appointment.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Notifications, 2 unread' }).click();
+  await page.getByRole('link', { name: 'See all notifications' }).click();
+  await expect(page).toHaveURL('/notifications');
+  await page.getByRole('button', { name: 'Mark as read' }).first().click();
+  await expect(page.getByRole('button', { name: 'Notifications, 1 unread' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Display and demo options' }).click();
+  await page.getByRole('button', { name: 'End demo' }).click();
+  await sheet(page).getByRole('button', { name: 'End demo' }).click();
+  await expect(page).toHaveURL('/auth/register');
+  await expect(page.getByLabel('Your name (a made-up one is fine)')).toBeVisible();
+});
+
+test('admin: add, edit, switch off and delete a doctor; delete an appointment; patients', async ({ page }) => {
+  await start(page, { name: 'Ada Admin' });
+  await nav(page, 'Clinic').click();
+  await expect(page.getByText('You are the admin of your own demo clinic.')).toBeVisible();
+  const section = (name) => page.getByRole('group', { name: 'Clinic section' }).getByRole('button', { name }).click();
+  await section('Doctors');
+  await expect(page).toHaveURL('/admin/doctors');
+  await page.getByRole('button', { name: 'Add doctor' }).click();
+  await sheet(page).getByLabel('Name').fill('Dr. Sample Ejaz');
+  await sheet(page).getByLabel('Specialization').fill('Neurology');
+  await sheet(page).getByLabel('Email (made-up)').fill('ejaz@clinic.example');
+  await sheet(page).getByRole('button', { name: 'Add doctor' }).click();
+  await expect(sheet(page)).toBeHidden();
+  const row = page.getByRole('row').filter({ hasText: 'Ejaz' });
+  await expect(row).toContainText('Neurology');
+  await row.getByRole('button', { name: /Edit/ }).click();
+  await sheet(page).getByLabel('Specialization').fill('Sleep medicine');
+  await sheet(page).getByRole('button', { name: 'Save changes' }).click();
+  await expect(row).toContainText('Sleep medicine');
+  await row.getByRole('switch').click();
+  await expect(row.getByRole('switch')).not.toBeChecked();
+  await row.getByRole('button', { name: /Delete/ }).click();
+  await sheet(page).getByRole('button', { name: 'Delete doctor' }).click();
+  await expect(row).toHaveCount(0);
+
+  await section('Appointments');
+  const rows = page.getByRole('table').locator('tbody tr');
+  await expect(rows).toHaveCount(3);
+  await rows.first().getByRole('button', { name: /Delete/ }).click();
+  await sheet(page).getByRole('button', { name: 'Delete appointment' }).click();
+  await expect(rows).toHaveCount(2);
+  await section('Patients');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText('Ada Admin');
+});

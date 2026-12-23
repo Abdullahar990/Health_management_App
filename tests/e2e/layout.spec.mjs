@@ -1,0 +1,96 @@
+import { expectAccessible, expectLayout, expectLinks, expectTouchTargets, WIDTHS } from '../checks.mjs';
+import { LONG_NAME } from './fake-supabase.mjs';
+import { expect, loaded, once, sheet, start, test } from './fixtures.mjs';
+
+once();
+test.use({ dbOptions: { long: true } });
+
+const begin = async (page) => { await start(page, { name: LONG_NAME }); };
+const at = (path, wait) => async (page) => { await begin(page); await page.goto(path); await wait(page); };
+const table = (page) => expect(page.getByRole('table')).toBeVisible();
+const press = (path, name) => async (page) => { await at(path, async () => {})(page); await page.getByRole('button', { name }).first().click(); await expect(sheet(page)).toBeVisible(); };
+
+// Every screen and open sheet: how to get there.
+const SCREENS = {
+  'home without account': async (page) => { await page.goto('/'); await loaded(page); },
+  home: at('/', loaded),
+  'booking sheet': async (page) => { await page.goto('/appointments/book?doctor_id=1'); await expect(sheet(page)).toContainText('Afternoon'); },
+  'name step': async (page) => {
+    await page.goto('/appointments/book?doctor_id=1');
+    await sheet(page).locator('input[name="day"]').nth(1).check();
+    await sheet(page).locator('input[name="time"]:not(:disabled)').first().check();
+    await sheet(page).getByRole('button', { name: /^Book / }).click();
+  },
+  confirmation: async (page) => {
+    await at('/appointments/book?doctor_id=11', async () => {})(page);
+    await sheet(page).locator('input[name="day"]').nth(1).check();
+    await sheet(page).locator('input[name="time"]:not(:disabled)').first().check();
+    await sheet(page).getByRole('button', { name: /^Book / }).click();
+    await expect(sheet(page)).toContainText('You are booked');
+  },
+  register: async (page) => { await page.goto('/auth/register'); await expect(page.getByRole('button', { name: 'Start demo' })).toBeEnabled(); },
+  appointments: at('/appointments/history', (page) => expect(page.locator('.next')).toBeVisible()),
+  'no appointments': async (page) => { await page.goto('/appointments/history'); await expect(page.getByText('You have no appointments yet.')).toBeVisible(); },
+  'move sheet': async (page) => { await at('/appointments/history', async () => {})(page); await page.getByRole('link', { name: /^Move/ }).first().click(); await expect(sheet(page)).toContainText('Day'); },
+  'cancel sheet': press('/appointments/history', /^Cancel/),
+  notifications: at('/notifications', (page) => expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible()),
+  'bell menu': async (page) => { await at('/', loaded)(page); await page.getByRole('button', { name: /^Notifications/ }).click(); },
+  'options menu': async (page) => { await at('/', loaded)(page); await page.getByRole('button', { name: 'Display and demo options' }).click(); },
+  'admin appointments': at('/admin', table),
+  'admin doctors': at('/admin/doctors', table),
+  'admin patients': at('/admin/patients', table),
+  'admin preview': async (page) => { await page.goto('/admin'); await table(page); },
+  'add doctor sheet': press('/admin/doctors', 'Add doctor'),
+  'delete doctor sheet': press('/admin/doctors', /^Delete/),
+};
+
+for (const [name, open] of Object.entries(SCREENS)) {
+  test(`${name}: layout at every width and touch targets`, async ({ page }) => {
+    await open(page);
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
+      await expectLayout(page);
+      // The hidden radios cover their faces, so their own box is the target.
+      if (!name.endsWith('menu') || width === WIDTHS[0]) await expectTouchTargets(page);
+    }
+  });
+
+  test(`${name}: axe in light and dark`, async ({ page }) => {
+    await open(page);
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await expectAccessible(page);
+    }
+  });
+}
+
+test('the field names do not run into each other on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  await loaded(page);
+  const cut = await page.getByRole('group', { name: 'Field' }).getByRole('button').evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent));
+  expect(cut).toEqual([]);
+});
+
+test('links and images answer on every page', async ({ page, request }) => {
+  await start(page);
+  for (const path of ['/', '/appointments/history', '/notifications', '/admin', '/admin/doctors']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await expectLinks(page, request);
+  }
+});
+
+test('the field filter keeps a gap under the top bar when scrolled', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 420 });
+    await page.goto('/');
+    await loaded(page);
+    for (const y of [0, 60, 200, 2000]) {
+      await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+      const bar = await page.getByRole('banner').boundingBox();
+      const filter = await page.getByRole('group', { name: 'Field' }).boundingBox();
+      expect(filter.y - (bar.y + bar.height), `${width}px at ${y}`).toBeGreaterThanOrEqual(10);
+    }
+  }
+});

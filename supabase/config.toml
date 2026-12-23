@@ -1,0 +1,13 @@
+# Only for tests: the throwaway Supabase that CI starts from supabase/migrations (scripts/test-db.sh).
+# It does not configure the live project.
+project_id = "health-test"
+
+[api]
+schemas = ["public", "graphql_public", "health"]
+
+[auth]
+enable_signup = true
+enable_anonymous_sign_ins = true
+
+[auth.email]
+enable_signup = false

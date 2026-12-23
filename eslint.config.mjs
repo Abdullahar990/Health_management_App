@@ -1,5 +1,4 @@
-import next from "eslint-config-next/core-web-vitals";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
 
-const eslintConfig = [...next];
-
-export default eslintConfig;
+export default defineConfig([...nextVitals, globalIgnores(["playwright-report/**", "test-results/**"])]);
