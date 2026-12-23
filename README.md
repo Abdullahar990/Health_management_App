@@ -5,6 +5,8 @@ It is not a real health service: do not enter real health information.
 
 Live demo: https://abdullah-health-demo.vercel.app
 
+![Start page of the clinic appointment demo](public/og.png)
+
 ## What you can do
 
 Enter a name to get a private clinic (no email or password). As a patient: search doctors, book, reschedule,
