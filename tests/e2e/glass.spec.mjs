@@ -1,6 +1,34 @@
 import { expectGlassContrast, expectSheetKeyboard, withoutBackdropFilter } from '../checks.mjs';
 import { expect, doctor, loaded, pickTomorrow, sheet, start, test } from './fixtures.mjs';
 
+const booking = async (page) => { await page.goto('/appointments/book?doctor_id=1'); await pickTomorrow(page); };
+const naming = async (page) => { await booking(page); await sheet(page).getByRole('button', { name: /^Book / }).click(); };
+// How to get to each sheet. Returns a selector when it is not a sheet.
+const SHEETS = {
+  'the booking sheet': booking,
+  'the name sheet': naming,
+  'the confirmation': async (page) => {
+    await naming(page);
+    await sheet(page).getByLabel('Your name (a made-up one is fine)').fill('Ada');
+    await sheet(page).getByRole('button', { name: 'Start demo' }).click();
+    await expect(sheet(page)).toContainText('You are booked');
+  },
+  'the toast': async (page) => {
+    // Keep the toast up while it is measured.
+    await page.addInitScript(() => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 3200 ? 0 : later(f, ms, ...a)); });
+    await start(page);
+    await page.getByRole('link', { name: /^Move/ }).first().click();
+    await sheet(page).locator('input[name="day"]').nth(5).check();
+    await sheet(page).locator('input[name="time"]:not(:disabled)').first().check();
+    await sheet(page).getByRole('button', { name: /^Move to/ }).click();
+    await expect(page.locator('.toast')).toContainText('Moved to');
+    return '.toast';
+  },
+  'the cancel sheet': async (page) => { await start(page); await page.getByRole('button', { name: /^Cancel/ }).first().click(); },
+  'the clinic filter': async (page) => { await start(page); await page.goto('/admin/doctors'); return '.segmented-shell'; },
+  'the doctor sheet': async (page) => { await start(page); await page.goto('/admin/doctors'); await page.getByRole('button', { name: 'Add doctor' }).click(); },
+};
+
 for (const colorScheme of ['light', 'dark']) {
   test(`${colorScheme}: text keeps its contrast on the bars, filter, tabs and menus`, async ({ page, viewport }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -16,33 +44,13 @@ for (const colorScheme of ['light', 'dark']) {
     await expectGlassContrast(page, '#display-menu');
   });
 
-  test(`${colorScheme}: text keeps its contrast on every sheet and the toast`, async ({ page }) => {
-    // Keep the toast up while it is measured.
-    await page.addInitScript(() => { const later = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 3200 ? 0 : later(f, ms, ...a)); });
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.goto('/appointments/book?doctor_id=1');
-    await pickTomorrow(page);
-    await expectGlassContrast(page, 'dialog.sheet');
-    await sheet(page).getByRole('button', { name: /^Book / }).click();
-    await expectGlassContrast(page, 'dialog.sheet');
-    await sheet(page).getByLabel('Your name (a made-up one is fine)').fill('Ada');
-    await sheet(page).getByRole('button', { name: 'Start demo' }).click();
-    await expect(sheet(page)).toContainText('You are booked');
-    await expectGlassContrast(page, 'dialog.sheet');
-    await sheet(page).getByRole('button', { name: 'See my appointments' }).click();
-    await page.getByRole('link', { name: /^Move/ }).first().click();
-    await sheet(page).locator('input[name="day"]').nth(5).check();
-    await sheet(page).locator('input[name="time"]:not(:disabled)').first().check();
-    await sheet(page).getByRole('button', { name: /^Move to/ }).click();
-    await expect(page.locator('.toast')).toContainText('Moved to');
-    await expectGlassContrast(page, '.toast');
-    await page.getByRole('button', { name: /^Cancel/ }).first().click();
-    await expectGlassContrast(page, 'dialog.sheet');
-    await page.goto('/admin/doctors');
-    await expectGlassContrast(page, '.segmented-shell');
-    await page.getByRole('button', { name: 'Add doctor' }).click();
-    await expectGlassContrast(page, 'dialog.sheet');
-  });
+  // One test per sheet: measuring all of them in one go takes a slow machine longer than one test may.
+  for (const [name, open] of Object.entries(SHEETS)) {
+    test(`${colorScheme}: text keeps its contrast on ${name}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await expectGlassContrast(page, (await open(page)) ?? 'dialog.sheet');
+    });
+  }
 }
 
 test('keyboard: the booking sheet holds focus, Esc returns it', async ({ page }) => {
