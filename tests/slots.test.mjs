@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SLOTS, openSlots, dateLimits, hm, canCheckIn, canReschedule, nextAppointment, isoDay } from '../src/lib/slots.js';
 
-// Local-time constructor on purpose: the limits must follow the visitor's calendar, not UTC.
+// Pinned so the results do not depend on the machine; the last tests switch zones themselves.
+process.env.TZ = 'UTC';
 const now = new Date(2026, 11, 23, 0, 30);
 const row = (date, time = '10:00:00', status = 'scheduled') => ({ date, time, status });
 
@@ -12,7 +13,6 @@ test('half-hour slots run from 09:00 to 16:30', () => {
 });
 
 test('dates run from today to 180 days ahead', () => {
-  process.env.TZ = 'UTC';
   const noon = new Date(2026, 11, 23, 12, 0);
   assert.deepEqual(dateLimits(noon), { min: '2026-12-23', max: '2027-06-21' });
   assert.equal(isoDay(noon, 9), '2027-01-01');
