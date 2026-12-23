@@ -103,3 +103,14 @@ test('admin: add, edit, switch off and delete a doctor; delete an appointment; p
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText('Ada Admin');
 });
+
+test('a name typed before the page has started is kept', async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('**/_next/static/**/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto('/auth/register', { waitUntil: 'commit' });
+  await page.getByLabel('Your name (a made-up one is fine)').fill('Early Visitor');
+  release();
+  await page.getByRole('button', { name: 'Start demo' }).click(); // enabled only once the page has started
+  await expect(page).toHaveURL('/appointments/history');
+});

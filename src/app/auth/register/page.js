@@ -13,7 +13,7 @@ export default function Register() {
     const onName = async (name) => {
         setBusy(true)
         const message = await start(name)
-        if (!message) router.push('/dashboard')
+        if (!message) router.push('/appointments/history')
         else setBusy(false)
         return message
     }
@@ -24,7 +24,7 @@ export default function Register() {
             <div className="panel">
                 {asleep || (session && !busy) ? (
                     <>
-                        <p><Link href="/dashboard">{asleep ? 'Look at the sample data' : 'You already have a demo clinic. Continue to it'}</Link></p>
+                        <p><Link href="/appointments/history">{asleep ? 'Look at the sample data' : 'You already have a demo clinic. Continue to it'}</Link></p>
                         <p className="small">{KEEP}</p>
                     </>
                 ) : <StartForm onName={onName} disabled={loading} />}
