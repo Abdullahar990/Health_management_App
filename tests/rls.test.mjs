@@ -18,16 +18,16 @@ async function call(token, method, path, body) {
   const text = await res.text();
   return { status: res.status, data: text ? JSON.parse(text) : null };
 }
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 async function visitor(name) {
   const res = await fetch(`${url}/auth/v1/signup`, {
     method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: '{}',
   });
   const { access_token: token, user } = await res.json();
   assert.ok(token, `anonymous sign-in failed: ${res.status}`);
-  assert.equal((await call(token, 'POST', 'rpc/start_demo', { p_name: name })).status, 204);
+  assert.equal((await call(token, 'POST', 'rpc/start_demo', { p_name: name, p_today: day(0) })).status, 204);
   return { token, id: user.id, doctors: (await call(token, 'GET', 'doctors?order=id')).data };
 }
-const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const book = (who, doctor, date, time) => call(who.token, 'POST', 'rpc/book', {
   p_doctor: doctor, p_type: 'Follow-up', p_location: 'North Clinic', p_date: date, p_time: time });
 const tables = ['patients', 'doctors', 'appointments', 'reschedules', 'notifications'];
@@ -37,7 +37,7 @@ before(async () => { [a, b] = await Promise.all([visitor('Visitor A'), visitor('
 
 test('without an account nothing is readable or callable', async () => {
   for (const t of tables) assert.ok([401, 403].includes((await call(null, 'GET', t)).status), t);
-  assert.ok([401, 403].includes((await call(null, 'POST', 'rpc/start_demo', { p_name: 'Nobody' })).status));
+  assert.ok([401, 403].includes((await call(null, 'POST', 'rpc/start_demo', { p_name: 'Nobody', p_today: day(0) })).status));
 });
 
 test('every row a visitor can read is their own', async () => {
@@ -87,4 +87,11 @@ test('reschedule and check-in follow the rules and leave a trail', async () => {
   assert.equal((await call(a.token, 'POST', 'rpc/check_in', { p_id: id })).status, 400, 'twice');
   assert.equal((await call(a.token, 'POST', 'rpc/reschedule', { p_id: id, p_date: day(5), p_time: '12:00' })).status, 400);
   assert.ok((await call(a.token, 'GET', 'notifications')).data.length >= 4);
+});
+
+test('the appointment limit holds under parallel requests', async () => {
+  const slots = [];
+  for (let d = 40; d < 45; d++) for (let h = 9; h < 16; h++) for (const m of ['00', '30']) slots.push([day(d), `${String(h).padStart(2, '0')}:${m}`]);
+  await Promise.all(slots.slice(0, 65).map(([date, time]) => book(b, b.doctors[0].id, date, time)));
+  assert.equal((await call(b.token, 'GET', 'appointments?select=id')).data.length, 50);
 });
