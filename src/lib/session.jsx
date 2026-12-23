@@ -12,10 +12,13 @@ export function SessionProvider({ children }) {
     const [loading, setLoading] = useState(true)
     const [session, setSession] = useState(null)
     const [asleep, setAsleep] = useState(false)
+    // True from "Start demo" until the clinic exists, so nobody reads a clinic that is still being built.
+    const [starting, setStarting] = useState(false)
 
     const signOut = async () => {
         await ask(supabase.auth.signOut({ scope: 'local' }))
         setSession(null)
+        setStarting(false)
     }
 
     useEffect(() => {
@@ -42,6 +45,7 @@ export function SessionProvider({ children }) {
     const start = async (name) => {
         // One time budget for both calls, so sample data appears within 8 seconds.
         const deadline = Date.now() + 7500
+        setStarting(true)
         let result = session ? {} : await ask(supabase.auth.signInAnonymously(), 7500)
         if (!result.error) {
             result = await ask(supabase.rpc('start_demo', { p_name: name, p_today: isoDay() }), deadline - Date.now())
@@ -49,11 +53,12 @@ export function SessionProvider({ children }) {
         if (result.down) setAsleep(true)
         else if (result.error?.status === 429) return 'Too many demos were started from your network. Try again in an hour.'
         else if (result.error) return plain(result.error)
+        else setStarting(false)
         return ''
     }
 
     return (
-        <SessionContext.Provider value={{ loading, session, asleep, setAsleep, start, signOut }}>
+        <SessionContext.Provider value={{ loading, session, asleep, setAsleep, starting, start, signOut }}>
             {children}
         </SessionContext.Provider>
     )

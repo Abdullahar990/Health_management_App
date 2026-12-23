@@ -1,10 +1,5 @@
-import React from 'react'
-import Homepage from './Homepage/page'
+import Doctors from '@/components/Doctors'
 
-export default function page() {
-    return (
-        <>
-        <Homepage/>
-        </>
-    )
+export default function Page() {
+    return <Doctors />
 }

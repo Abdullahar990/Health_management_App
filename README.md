@@ -5,16 +5,17 @@ It is not a real health service: do not enter real health information.
 
 Live demo: https://abdullah-health-demo.vercel.app
 
-![Start page of the clinic appointment demo](public/og.png)
+![The list of doctors, each with its next free time](public/og.png)
 
 ## What you can do
 
-Enter a name to get a private clinic (no email or password). As a patient: search doctors, book, reschedule,
-check in, cancel and read notifications. As the admin of the same clinic: see patients, add, edit and delete
-doctors, and delete appointments. An hourly cron job in `supabase/migrations/` deletes anonymous accounts older than 24 hours,
-and their clinics with them.
+Pick a doctor, a day and a half-hour time, then give a name to get a private clinic (no email or password) with the
+visit booked in it. Add it to your calendar, move it, check in on the day, cancel it and read notifications. As the
+admin of the same clinic: see patients, add, edit and delete doctors, and delete appointments. An hourly cron job in
+`supabase/migrations/` deletes anonymous accounts older than 24 hours, and their clinics with them.
 
-If the database does not answer, the app shows read-only sample data.
+Without an account you can look at everything, using sample doctors and times. If the database does not answer, the
+app shows read-only sample data. Light and dark appearance follow the system, with a switch.
 
 ## Run it
 
@@ -24,8 +25,14 @@ Needs Node 26 and a Supabase project.
 2. Create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 3. `npm install`, then `npm run dev`.
 
-`npm run lint`, `npm test` (booking rules), `npm run build`. `npm run test:rls` checks the security rules against
-the real database and creates anonymous accounts.
+## Tests
+
+- `npm run lint`, `npm test` (booking rules, free times and the calendar file), `npm run build`.
+- `npm run test:e2e` (after a build): browser journeys, errors, old addresses, layout, accessibility and contrast on
+  glass, against a fake database in memory. Locally it uses the installed Chrome.
+- GitHub Actions also runs Firefox, WebKit, screenshot comparisons, Lighthouse, and the security rules and one real
+  journey on a throwaway local Supabase built from `supabase/migrations/`.
+- `npm run test:rls` checks the security rules against the database in `.env.local` and creates anonymous accounts.
 
 ## Database (schema `health`)
 

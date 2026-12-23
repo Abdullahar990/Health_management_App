@@ -1,5 +1,5 @@
 // The same rows health.start_demo creates, shown read-only when the database cannot be reached.
-import { isoDay } from '../lib/slots';
+import { isoDay } from '../lib/slots.js';
 
 export function sampleRows() {
     const doctor = (id, name, specialization, email, available) =>

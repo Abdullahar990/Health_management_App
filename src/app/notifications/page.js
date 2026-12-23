@@ -1,43 +1,43 @@
 'use client'
-import Clinic from '@/components/Clinic'
+import { Bell, CalendarCheck, CalendarClock, Info } from 'lucide-react'
+import { Loaded, useClinic } from '@/components/Clinic'
+import { ErrorNote, Note } from '@/components/States'
 import { supabase } from '@/lib/supabase'
-import styles from './Notifications.module.css'
+import { shortDay } from '@/lib/booking'
+import { isoDay } from '@/lib/slots'
 
-const ICONS = { welcome: 'ℹ️', booking: '✅', reschedule: '🔔', check_in: '✅' }
+const ICONS = { welcome: Info, booking: CalendarCheck, reschedule: CalendarClock, check_in: CalendarCheck }
 
 export default function Notifications() {
+    const { message } = useClinic()
     return (
-        <Clinic>{({ data, off, run }) => (
-            <main className={styles.notificationContainer}>
-                <h1 className={styles.notificationTitle}>Notifications</h1>
-                <p className={styles.unreadCount} role="status">{data.notifications.filter((n) => !n.read).length} unread</p>
-
-                {data.notifications.length > 0 ? (
-                    <ul className={styles.notificationList}>
-                        {data.notifications.map((n) => (
-                            <li key={n.id} className={`${styles.notificationCard} ${n.read ? '' : styles.unread}`}>
-                                <div className={styles.notificationIcon} aria-hidden="true">{ICONS[n.type]}</div>
-                                <div className={styles.notificationContent}>
-                                    <p className={styles.notificationMessage}>{n.message}</p>
-                                    <p className={styles.notificationDate}>{new Date(n.created_at).toLocaleDateString()}</p>
+        <main className="page narrow">
+            <h1>Notifications</h1>
+            {message && <ErrorNote>{message}</ErrorNote>}
+            <Loaded label="Loading notifications...">{({ data, off, run }) => (
+                <>
+                    <p className="lead" role="status">{data.notifications.filter((n) => !n.read).length} unread</p>
+                    {!data.notifications.length && <Note><p>You have no notifications.</p></Note>}
+                    <ul className="rows">
+                        {data.notifications.map((n) => {
+                            const Icon = ICONS[n.type] ?? Bell
+                            return (
+                                <li key={n.id} className="row-item">
+                                    <Icon className="icon" aria-hidden="true" />
+                                    <span className="grow">
+                                        <span className={n.read ? 'muted' : 'unread'}>{n.message}</span>
+                                        <span className="muted">{shortDay(isoDay(new Date(n.created_at)))}{!n.read && ', new'}</span>
+                                    </span>
                                     {!n.read && (
-                                        <button
-                                            type="button"
-                                            className={styles.readButton}
-                                            disabled={off}
-                                            onClick={() => run(supabase.from('notifications').update({ read: true }).eq('id', n.id))}
-                                        >
-                                            Mark as read
-                                        </button>
+                                        <button type="button" className="btn btn-plain" disabled={off}
+                                            onClick={() => run(supabase.from('notifications').update({ read: true }).eq('id', n.id))}>Mark as read</button>
                                     )}
-                                </div>
-                            </li>
-                        ))}
+                                </li>
+                            )
+                        })}
                     </ul>
-                ) : (
-                    <p className={styles.noNotifications}>You have no notifications.</p>
-                )}
-            </main>
-        )}</Clinic>
+                </>
+            )}</Loaded>
+        </main>
     )
 }

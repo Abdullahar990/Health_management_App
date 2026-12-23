@@ -1,11 +1,11 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useSession } from '@/lib/session'
 import { ask, plain, supabase } from '@/lib/supabase'
 import { byDateTime } from '@/lib/slots'
 import { sampleRows } from '@/data/sample'
-import styles from './Shell.module.css'
+import { ErrorNote, Skeleton } from './States'
 
 function shape({ patients, doctors, appointments, notifications }) {
     const visitor = patients.find((p) => p.is_visitor)
@@ -32,32 +32,44 @@ async function fetchClinic() {
     return { data: shape({ patients, doctors, appointments, notifications }) }
 }
 
-// Loads the visitor's clinic and handles loading, errors and the sample-data fallback for every page.
-export default function Clinic({ children }) {
-    const { loading, session, asleep, setAsleep, signOut } = useSession()
-    const router = useRouter()
-    const [result, setResult] = useState(null)
+// A visitor without an account looks at the sample clinic. Nothing in it is theirs.
+const preview = () => ({ ...shape(sampleRows()), mine: [], notifications: [] })
+
+const ClinicContext = createContext(null)
+export const useClinic = () => useContext(ClinicContext)
+
+// Loads the visitor's clinic once for every page and the top bar, with the sample-data fallback.
+export default function ClinicProvider({ children }) {
+    const { loading, session, asleep, setAsleep, starting, signOut } = useSession()
+    const path = usePathname()
+    const [result, setResult] = useState({})
     const [message, setMessage] = useState('')
     const [busy, setBusy] = useState(false)
+    const [seenPath, setSeenPath] = useState(path)
     const userId = session?.user.id
 
-    const refresh = useCallback(() => fetchClinic().then((next) => {
+    if (seenPath !== path) {
+        setSeenPath(path)
+        setMessage('')
+    }
+
+    const refresh = useCallback(() => fetchClinic().then(async (next) => {
         if (next.down) setAsleep(true)
-        else if (next.gone) signOut()
-        else setResult(next)
+        else if (next.gone) await signOut()
+        else {
+            const { data } = await supabase.auth.getSession()
+            setResult({ ...next, userId: data.session?.user.id })
+        }
+        return next
     }), [setAsleep, signOut])
 
     useEffect(() => {
-        if (!loading && userId && !asleep) refresh()
-        // refresh changes identity on every provider render; the account and database state are what matter.
+        if (!loading && userId && !asleep && !starting) refresh()
+        // refresh changes identity on every provider render; the account, database state and page are what matter.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [loading, userId, asleep])
+    }, [loading, userId, asleep, starting, path])
 
-    useEffect(() => {
-        if (!loading && !userId && !asleep) router.replace('/auth/register')
-    }, [loading, userId, asleep, router])
-
-    // A write through Supabase: shows its error, reloads, and resolves to true on success.
+    // A write through Supabase: keeps its error message, reloads, and resolves to true on success.
     const run = async (request) => {
         setBusy(true)
         setMessage('')
@@ -71,20 +83,35 @@ export default function Clinic({ children }) {
         return !error
     }
 
-    const data = asleep ? shape(sampleRows()) : result?.data
-    if (!asleep && result?.error) {
+    const isPreview = !asleep && !loading && (!userId || starting)
+    const sample = useMemo(() => (asleep ? shape(sampleRows()) : isPreview ? preview() : null), [asleep, isPreview])
+    const own = !loading && result.userId === userId ? result : {}
+    const value = {
+        data: sample ?? own.data,
+        preview: isPreview,
+        failed: !sample && !!own.error,
+        asleep,
+        off: asleep || isPreview || busy,
+        busy,
+        message,
+        setMessage,
+        run,
+        refresh,
+    }
+    return <ClinicContext.Provider value={value}>{children}</ClinicContext.Provider>
+}
+
+// Renders children with the clinic once it is there.
+export function Loaded({ children, label = 'Loading...', count = 3 }) {
+    const clinic = useClinic()
+    if (clinic.failed) {
         return (
-            <div className={styles.state} role="alert">
+            <ErrorNote>
                 <p>Your demo clinic could not be loaded.</p>
-                <button type="button" className={styles.action} onClick={() => { setResult(null); refresh() }}>Try again</button>
-            </div>
+                <button type="button" className="btn btn-plain" onClick={clinic.refresh}>Try again</button>
+            </ErrorNote>
         )
     }
-    if (loading || !data) return <p className={styles.state} role="status">Loading...</p>
-    return (
-        <>
-            {message && <p className={styles.error} role="alert">{message}</p>}
-            {children({ data, asleep, off: asleep || busy, run })}
-        </>
-    )
+    if (!clinic.data) return <Skeleton label={label} count={count} />
+    return children(clinic)
 }
