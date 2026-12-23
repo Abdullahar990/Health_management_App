@@ -72,14 +72,20 @@ test('the field names do not run into each other on a phone', async ({ page }) =
   expect(cut).toEqual([]);
 });
 
-test('on a phone a field label is cut at the window edge, to show there are more', async ({ page }) => {
+test('on a phone the filter fades at the window edge while there are more fields, in any font', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await loaded(page);
-    const cut = await page.getByRole('group', { name: 'Field' }).getByRole('button')
-      .evaluateAll((all) => all.some((b) => { const r = b.getBoundingClientRect(); return r.left < innerWidth - 16 && r.right > innerWidth + 16; }));
-    expect(cut, `${width}px`).toBe(true);
+    const group = page.getByRole('group', { name: 'Field' });
+    const scroller = group.locator('..');
+    const fade = () => scroller.evaluate((el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage);
+    expect(await fade(), `${width}px`).toContain('gradient');
+    const box = await scroller.boundingBox();
+    expect(box.x + box.width, `${width}px`).toBeGreaterThanOrEqual(width - 1);
+    await scroller.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+    await expect.poll(fade).toBe('none');
+    await expect(group.getByRole('button').last()).toBeInViewport({ ratio: 1 });
   }
 });
 

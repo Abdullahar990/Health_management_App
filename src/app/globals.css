@@ -52,6 +52,7 @@ a.btn { text-decoration: none; }
 .filter-bar { position: sticky; z-index: 10; top: calc(86px + env(safe-area-inset-top)); display: flex; margin: 16px 0 20px; pointer-events: none; }
 .segmented-shell { max-width: 100%; border-radius: var(--pill); pointer-events: auto; }
 .segmented-scroll { overflow-x: auto; scrollbar-width: none; border-radius: inherit; }
+.segmented-scroll[data-more] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
 .segmented-scroll .segmented { position: relative; display: grid; width: max-content; grid-auto-columns: max-content; }
 .segmented button { min-width: 56px; padding: 0 16px; white-space: nowrap; }
 
