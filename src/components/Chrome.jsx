@@ -76,7 +76,7 @@ export default function Chrome() {
         <>
             <div className="top-wrap">
                 <header className="top glass" data-refract>
-                    <Link href="/" className="brand" aria-label="Health appointments, home"><HeartPulse className="icon" aria-hidden="true" /><span>Health demo</span></Link>
+                    <Link href="/" className="brand" aria-label="Health demo, home"><HeartPulse className="icon" aria-hidden="true" /><span>Health demo</span></Link>
                     <nav className="top-links" aria-label="Main">
                         {SECTIONS.map(([key, href, label]) => <Link key={key} className="btn btn-bar" href={href} aria-current={section === key ? 'page' : undefined}>{label}</Link>)}
                     </nav>
