@@ -12,6 +12,7 @@ test('half-hour slots run from 09:00 to 16:30', () => {
 });
 
 test('dates run from today to 180 days ahead', () => {
+  process.env.TZ = 'UTC';
   const noon = new Date(2026, 11, 23, 12, 0);
   assert.deepEqual(dateLimits(noon), { min: '2026-12-23', max: '2027-06-21' });
   assert.equal(isoDay(noon, 9), '2027-01-01');
