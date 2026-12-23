@@ -24,7 +24,7 @@
 
 .doctorsList {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 20px;
 }
 
@@ -52,7 +52,7 @@
     width: 100px;
     height: 100px;
     border-radius: 50%;
-    background-color: #3498db;
+    background-color: #1f6fa8;
     color: white;
     display: flex;
     justify-content: center;
@@ -73,7 +73,7 @@
 }
 
 .doctorSpecialty {
-    color: #3498db;
+    color: #1f6fa8;
     font-weight: 500;
     margin-bottom: 12px;
 }
@@ -92,7 +92,7 @@
 
 .bookButton {
     display: inline-block;
-    background-color: #3498db;
+    background-color: #1f6fa8;
     color: white;
     padding: 8px 16px;
     border-radius: 4px;
@@ -101,7 +101,7 @@
 }
 
 .bookButton:hover {
-    background-color: #2980b9;
+    background-color: #17567f;
 }
 
 .loading {

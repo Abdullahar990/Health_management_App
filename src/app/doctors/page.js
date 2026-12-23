@@ -1,77 +1,26 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import Clinic from '@/components/Clinic'
 import styles from './Doctors.module.css'
 
-export default function DoctorsList() {
-    const [doctors, setDoctors] = useState([])
-    const [loading, setLoading] = useState(true)
+export default function DoctorsPage() {
+    return <Clinic>{({ data }) => <DoctorsList doctors={data.doctors} />}</Clinic>
+}
+
+function DoctorsList({ doctors }) {
     const [filter, setFilter] = useState('')
-
-    useEffect(() => {
-        const fetchDoctors = async () => {
-            try {
-                // In a real app, fetch from actual API
-                // Using mock data for demonstration
-                setDoctors([
-                    {
-                        doctor_id: '1',
-                        name: 'Dr. John Smith',
-                        specialization: 'General Medicine',
-                        experience: '15 years',
-                        availability: 'Mon, Wed, Fri',
-                        image: 'doctor1.jpg'
-                    },
-                    {
-                        doctor_id: '2',
-                        name: 'Dr. Sarah Johnson',
-                        specialization: 'Cardiology',
-                        experience: '12 years',
-                        availability: 'Tue, Thu',
-                        image: 'doctor2.jpg'
-                    },
-                    {
-                        doctor_id: '3',
-                        name: 'Dr. Michael Williams',
-                        specialization: 'Pediatrics',
-                        experience: '10 years',
-                        availability: 'Mon, Tue, Wed',
-                        image: 'doctor3.jpg'
-                    },
-                    {
-                        doctor_id: '4',
-                        name: 'Dr. Emily Davis',
-                        specialization: 'Dermatology',
-                        experience: '8 years',
-                        availability: 'Wed, Thu, Fri',
-                        image: 'doctor4.jpg'
-                    }
-                ])
-                setLoading(false)
-            } catch (error) {
-                console.error('Error fetching doctors:', error)
-                setLoading(false)
-            }
-        }
-
-        fetchDoctors()
-    }, [])
-
-    const filteredDoctors = doctors.filter(doctor =>
-        doctor.name.toLowerCase().includes(filter.toLowerCase()) ||
-        doctor.specialization.toLowerCase().includes(filter.toLowerCase())
-    )
-
-    if (loading) {
-        return <div className={styles.loading}>Loading doctors...</div>
-    }
+    const needle = filter.trim().toLowerCase()
+    const shown = doctors.filter((d) => `${d.name} ${d.specialization}`.toLowerCase().includes(needle))
 
     return (
-        <div className={styles.doctorsContainer}>
+        <main className={styles.doctorsContainer}>
             <h1 className={styles.doctorsTitle}>Our Medical Team</h1>
 
             <div className={styles.searchBar}>
                 <input
-                    type="text"
+                    type="search"
+                    aria-label="Search by name or specialization"
                     placeholder="Search by name or specialization"
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
@@ -79,40 +28,31 @@ export default function DoctorsList() {
                 />
             </div>
 
-            {filteredDoctors.length > 0 ? (
+            {shown.length > 0 ? (
                 <div className={styles.doctorsList}>
-                    {filteredDoctors.map((doctor) => (
-                        <div key={doctor.doctor_id} className={styles.doctorCard}>
-                            <div className={styles.doctorImage}>
-                                {/* In a real app, use actual images */}
-                                {doctor.image ? (
-                                    <div className={styles.imagePlaceholder}>
-                                        {doctor.name.substring(0, 1)}
-                                    </div>
-                                ) : (
-                                    <div className={styles.imagePlaceholder}>
-                                        {doctor.name.substring(0, 1)}
-                                    </div>
-                                )}
+                    {shown.map((doctor) => (
+                        <div key={doctor.id} className={styles.doctorCard}>
+                            <div className={styles.doctorImage} aria-hidden="true">
+                                <div className={styles.imagePlaceholder}>
+                                    {doctor.name.replace(/^Dr\.\s*(Sample\s*)?/, '').charAt(0)}
+                                </div>
                             </div>
                             <div className={styles.doctorInfo}>
                                 <h2 className={styles.doctorName}>{doctor.name}</h2>
                                 <p className={styles.doctorSpecialty}>{doctor.specialization}</p>
-                                <p className={styles.doctorExperience}>{doctor.experience} of experience</p>
-                                <p className={styles.doctorAvailability}>Available: {doctor.availability}</p>
-                                <a
-                                    href={`/appointments/book?doctor_id=${doctor.doctor_id}`}
-                                    className={styles.bookButton}
-                                >
-                                    Book Appointment
-                                </a>
+                                <p className={styles.doctorAvailability}>{doctor.available ? 'Available' : 'Not available'}</p>
+                                {doctor.available && (
+                                    <Link href={`/appointments/book?doctor_id=${doctor.id}`} className={styles.bookButton}>
+                                        Book Appointment
+                                    </Link>
+                                )}
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <p className={styles.noDoctors}>No doctors found matching your search.</p>
+                <p className={styles.noDoctors}>{doctors.length ? 'No doctors found matching your search.' : 'There are no doctors yet.'}</p>
             )}
-        </div>
+        </main>
     )
 }

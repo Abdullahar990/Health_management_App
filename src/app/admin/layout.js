@@ -5,14 +5,16 @@ export default function AdminLayout({ children }) {
     return (
         <div className={styles.adminContainer}>
             <aside className={styles.sidebar}>
-                <h1 className={styles.sidebarTitle}>Admin Panel</h1>
-                <nav className={styles.navigation}>
-                    <Link href="/admin/users" className={styles.navLink}>Users</Link>
+                <p className={styles.sidebarTitle}>Admin Panel</p>
+                <nav className={styles.navigation} aria-label="Admin">
+                    <Link href="/admin" className={styles.navLink}>Overview</Link>
+                    <Link href="/admin/patients" className={styles.navLink}>Patients</Link>
                     <Link href="/admin/doctors" className={styles.navLink}>Doctors</Link>
                     <Link href="/admin/appointments" className={styles.navLink}>Appointments</Link>
                 </nav>
             </aside>
             <main className={styles.mainContent}>
+                <p className={styles.adminNote}>You are the admin of your own demo clinic.</p>
                 {children}
             </main>
         </div>

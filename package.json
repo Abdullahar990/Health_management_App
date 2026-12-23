@@ -1,23 +1,27 @@
 {
-  "name": "my-app",
+  "name": "health-management-app",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "test": "node --test tests/slots.test.mjs",
+    "test:rls": "node --env-file=.env.local --test tests/rls.test.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.509.0",
-    "mysql2": "^3.14.1",
-    "next": "15.3.2",
+    "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "eslint": "^9",
-    "eslint-config-next": "15.3.2"
+    "eslint-config-next": "^16.5.3"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

@@ -1,103 +1,55 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Clinic from '@/components/Clinic'
+import SlotFields from '@/components/SlotFields'
+import { supabase } from '@/lib/supabase'
+import { canReschedule, hm } from '@/lib/slots'
 import styles from '../Appointments.module.css'
 
 export default function Reschedule() {
-    const searchParams = useSearchParams()
-    const appointmentId = searchParams.get('id')
+    const id = Number(useSearchParams().get('id'))
+    return <Clinic>{({ data, ...clinic }) => <Form key={id} appointment={data.mine.find((a) => a.id === id)} {...clinic} />}</Clinic>
+}
 
-    const [form, setForm] = useState({
-        id: appointmentId || '',
-        new_date: '',
-        new_time: ''
-    })
+function Form({ appointment, off, run }) {
+    const router = useRouter()
+    const [date, setDate] = useState('')
+    const [time, setTime] = useState('')
 
-    const [appointment, setAppointment] = useState(null)
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        // Simulated fetch logic (replace with real fetch)
-        setAppointment({
-            id: appointmentId,
-            type: 'General Checkup',
-            doctor: 'Dr. Smith',
-            original_date: '2025-05-10',
-            original_time: '09:30'
-        })
-        setLoading(false)
-    }, [appointmentId])
+    if (!appointment || !canReschedule(appointment)) {
+        return (
+            <p className={styles.noAppointments}>
+                {appointment ? 'You have checked in, so this can no longer be moved.' : 'Appointment not found.'}{' '}
+                <Link href="/appointments/history">Back to your appointments</Link>
+            </p>
+        )
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        try {
-            const response = await fetch('/api/appointments/reschedule', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(form)
-            })
-
-            if (response.ok) {
-                window.location.href = '/confirmation/reschedule'
-            }
-        } catch (error) {
-            console.error('Reschedule error:', error)
+        if (await run(supabase.rpc('reschedule', { p_id: appointment.id, p_date: date, p_time: time }))) {
+            router.push('/appointments/history')
         }
     }
 
-    if (loading) {
-        return <div className={styles.loading}>Loading appointment details...</div>
-    }
-
-    if (!appointment) {
-        return <div className={styles.error}>Appointment not found</div>
-    }
-
     return (
-        <div className={styles.appointmentContainer}>
+        <main className={styles.appointmentContainer}>
             <h1 className={styles.appointmentTitle}>Reschedule Appointment</h1>
 
             <div className={styles.appointmentDetails}>
-                <h3>Current Appointment Details</h3>
+                <h2>Current Appointment Details</h2>
                 <p><strong>Type:</strong> {appointment.type}</p>
-                <p><strong>Doctor:</strong> {appointment.doctor}</p>
-                <p><strong>Date:</strong> {appointment.original_date}</p>
-                <p><strong>Time:</strong> {appointment.original_time}</p>
+                <p><strong>Doctor:</strong> {appointment.doctor?.name}</p>
+                <p><strong>Date:</strong> {appointment.date}</p>
+                <p><strong>Time:</strong> {hm(appointment.time)}</p>
             </div>
 
             <form className={styles.appointmentForm} onSubmit={handleSubmit}>
-                <input type="hidden" value={form.id} />
-
-                <div className={styles.formRow}>
-                    <div className={styles.formGroup}>
-                        <label htmlFor="new_date">New Date</label>
-                        <input
-                            id="new_date"
-                            type="date"
-                            value={form.new_date}
-                            onChange={e => setForm({ ...form, new_date: e.target.value })}
-                            required
-                        />
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="new_time">New Time</label>
-                        <input
-                            id="new_time"
-                            type="time"
-                            value={form.new_time}
-                            onChange={e => setForm({ ...form, new_time: e.target.value })}
-                            required
-                        />
-                    </div>
-                </div>
-
-                <button className={styles.appointmentButton} type="submit">
-                    Reschedule Appointment
-                </button>
+                <SlotFields date={date} time={time} onDate={setDate} onTime={setTime} />
+                <button className={styles.appointmentButton} type="submit" disabled={off}>Reschedule Appointment</button>
             </form>
-        </div>
+        </main>
     )
 }

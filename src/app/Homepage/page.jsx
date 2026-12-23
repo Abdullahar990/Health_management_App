@@ -1,51 +1,48 @@
-"use client";
 import React from 'react';
 import styles from './page.module.css';
-import { Calendar, Clock, CheckSquare, User, Phone } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Calendar, CheckSquare, Lock } from 'lucide-react';
+import Link from 'next/link';
 
 const Homepage = () => {
-    const router = useRouter()
     return (
         <div className={styles.container}>
             <header className={styles.header}>
                 <div className={styles.logo}>
-                    <h1>NHM</h1>
-                    <p>National Health Mission</p>
+                    <h1>HA</h1>
+                    <p>Health Appointments demo</p>
                 </div>
-                <div className={styles.auth}>
-                    <button className={styles.loginBtn} onClick={()=>router.push('/auth/login')}>Login</button>
-                    <button className={styles.registerBtn} onClick={()=>router.push('/auth/register')}>Register</button>
-                    <button className={styles.loginBtn} onClick={()=>router.push('/dashboard')}>Dashboard</button>
-                </div>
+                <nav className={styles.auth} aria-label="Main">
+                    <Link className={styles.registerBtn} href="/auth/register">Start demo</Link>
+                    <Link className={styles.loginBtn} href="/dashboard">Dashboard</Link>
+                </nav>
             </header>
 
             <main>
                 <section className={styles.hero}>
                     <div className={styles.heroContent}>
                         <h2>Streamlined Healthcare<br />Appointments & Bookings</h2>
-                        <p>Schedule your medical appointments online with ease. The National Health Mission's digital solution for accessible healthcare.</p>
-                        <button className={styles.ctaButton}>Book an Appointment</button>
+                        <p>Try a clinic appointment system with made-up doctors and patients: book, move and check in, then manage the clinic as its admin.</p>
+                        <Link className={styles.ctaButton} href="/auth/register">Start demo</Link>
                     </div>
                 </section>
 
                 <section className={styles.features}>
-                    <h3>Why Choose Our Booking System?</h3>
+                    <h3>What You Can Try</h3>
                     <div className={styles.featureCards}>
                         <div className={styles.featureCard}>
-                            <Calendar size={48} color="#1e88e5" />
-                            <h4>Easy Scheduling</h4>
-                            <p>Book appointments 24/7 at your convenience</p>
+                            <Calendar size={48} color="#1565c0" />
+                            <h4>Booking</h4>
+                            <p>Pick a doctor, a date and a half-hour slot</p>
                         </div>
                         <div className={styles.featureCard}>
-                            <Clock size={48} color="#1e88e5" />
-                            <h4>Save Time</h4>
-                            <p>No more waiting in lines or on hold</p>
+                            <Lock size={48} color="#1565c0" />
+                            <h4>Private Clinic</h4>
+                            <p>Only you see it, and it is deleted after 24 hours</p>
                         </div>
                         <div className={styles.featureCard}>
-                            <CheckSquare size={48} color="#1e88e5" />
+                            <CheckSquare size={48} color="#1565c0" />
                             <h4>Appointment Tracking</h4>
-                            <p>Get reminders and manage all your bookings</p>
+                            <p>Reschedule, check in, cancel and read updates</p>
                         </div>
                     </div>
                 </section>
@@ -55,13 +52,13 @@ const Homepage = () => {
                     <div className={styles.steps}>
                         <div className={styles.step}>
                             <div className={styles.stepNumber}>1</div>
-                            <h4>Register</h4>
-                            <p>Create your account with basic details</p>
+                            <h4>Start</h4>
+                            <p>Enter a name. No email or password</p>
                         </div>
                         <div className={styles.step}>
                             <div className={styles.stepNumber}>2</div>
-                            <h4>Find a Service</h4>
-                            <p>Browse available healthcare services</p>
+                            <h4>Find a Doctor</h4>
+                            <p>Browse the sample doctors</p>
                         </div>
                         <div className={styles.step}>
                             <div className={styles.stepNumber}>3</div>
@@ -70,28 +67,8 @@ const Homepage = () => {
                         </div>
                         <div className={styles.step}>
                             <div className={styles.stepNumber}>4</div>
-                            <h4>Get Confirmation</h4>
-                            <p>Receive booking details via SMS and email</p>
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.testimonials}>
-                    <h3>What Our Users Say</h3>
-                    <div className={styles.testimonialCards}>
-                        <div className={styles.testimonialCard}>
-                            <p>"The NHM booking system has made it so much easier for me to schedule regular check-ups for my family."</p>
-                            <div className={styles.testimonialAuthor}>
-                                <User size={20} />
-                                <span>Priya Sharma</span>
-                            </div>
-                        </div>
-                        <div className={styles.testimonialCard}>
-                            <p>"I no longer have to wait in long queues to see my doctor. This system has saved me hours of waiting time."</p>
-                            <div className={styles.testimonialAuthor}>
-                                <User size={20} />
-                                <span>Rahul Patel</span>
-                            </div>
+                            <h4>See Updates</h4>
+                            <p>Each change appears in your notifications</p>
                         </div>
                     </div>
                 </section>
@@ -100,26 +77,17 @@ const Homepage = () => {
             <footer className={styles.footer}>
                 <div className={styles.footerContent}>
                     <div className={styles.footerSection}>
-                        <h4>National Health Mission</h4>
-                        <p>Making healthcare accessible for all citizens</p>
-                    </div>
-                    <div className={styles.footerSection}>
-                        <h4>Contact Us</h4>
-                        <p><Phone size={16} /> Helpline: 1800-XXX-XXXX</p>
-                        <p>Email: support@nhm.gov.in</p>
+                        <h4>Health Appointments demo</h4>
+                        <p>A student project. Not a real health service.</p>
                     </div>
                     <div className={styles.footerSection}>
                         <h4>Quick Links</h4>
                         <ul>
-                            <li><a href="#">About NHM</a></li>
-                            <li><a href="#">Services</a></li>
-                            <li><a href="#">FAQs</a></li>
-                            <li><a href="#">Privacy Policy</a></li>
+                            <li><Link href="/dashboard">Patient dashboard</Link></li>
+                            <li><Link href="/doctors">Doctors</Link></li>
+                            <li><Link href="/admin">Admin</Link></li>
                         </ul>
                     </div>
-                </div>
-                <div className={styles.copyright}>
-                    <p>© 2025 National Health Mission. All rights reserved.</p>
                 </div>
             </footer>
         </div>

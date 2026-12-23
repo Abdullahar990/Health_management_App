@@ -25,22 +25,12 @@
     padding: 16px;
     border-radius: 8px;
     background-color: #f8f9fa;
-    position: relative;
-    cursor: pointer;
     transition: background-color 0.2s ease;
-}
-
-.notificationCard:hover {
-    background-color: #e9ecef;
 }
 
 .unread {
     background-color: #e3f2fd;
-    border-left: 4px solid #3498db;
-}
-
-.unread:hover {
-    background-color: #d0e8fc;
+    border-left: 4px solid #1f6fa8;
 }
 
 .notificationIcon {
@@ -52,6 +42,8 @@
 
 .notificationContent {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .notificationMessage {
@@ -63,27 +55,27 @@
 .notificationDate {
     margin: 0;
     font-size: 14px;
-    color: #7f8c8d;
-}
-
-.unreadBadge {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 12px;
-    height: 12px;
-    background-color: #3498db;
-    border-radius: 50%;
-}
-
-.loading {
-    text-align: center;
-    margin: 40px 0;
-    color: #555;
+    color: #566263;
 }
 
 .noNotifications {
     text-align: center;
     margin: 40px 0;
     color: #555;
+}
+
+.unreadCount {
+    text-align: center;
+    margin: -20px 0 20px;
+    color: #555;
+}
+
+.readButton {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 1px solid #1f6fa8;
+    border-radius: 4px;
+    background: white;
+    color: #14557f;
+    cursor: pointer;
 }

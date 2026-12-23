@@ -1,83 +1,53 @@
 'use client'
-import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import Clinic from '@/components/Clinic'
+import { supabase } from '@/lib/supabase'
+import { canCheckIn, canReschedule, hm, isoDay } from '@/lib/slots'
 import styles from '../Appointments.module.css'
 
+const LABELS = { scheduled: 'Upcoming', rescheduled: 'Rescheduled', checked_in: 'Checked in' }
+
 export default function AppointmentHistory() {
-    const [appointments, setAppointments] = useState([])
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        const fetchAppointments = async () => {
-            try {
-                // In a real app, fetch from actual API
-                // For demo, using mock data
-                setAppointments([
-                    {
-                        id: '1', appointment_date: '2025-05-10', time: '09:30',
-                        doctor: 'Dr. Smith', type: 'General Checkup', status: 'Upcoming'
-                    },
-                    {
-                        id: '2', appointment_date: '2025-04-25', time: '14:00',
-                        doctor: 'Dr. Johnson', type: 'Consultation', status: 'Completed'
-                    },
-                    {
-                        id: '3', appointment_date: '2025-04-15', time: '11:15',
-                        doctor: 'Dr. Williams', type: 'Follow-up', status: 'Completed'
-                    }
-                ])
-                setLoading(false)
-            } catch (error) {
-                console.error('Error fetching appointments:', error)
-                setLoading(false)
-            }
-        }
-
-        fetchAppointments()
-    }, [])
-
-    if (loading) {
-        return <div className={styles.loading}>Loading appointments...</div>
-    }
-
     return (
-        <div className={styles.appointmentContainer}>
-            <h1 className={styles.appointmentTitle}>Appointment History</h1>
+        <Clinic>{({ data, off, run }) => (
+            <main className={styles.appointmentContainer}>
+                <h1 className={styles.appointmentTitle}>Appointment History</h1>
 
-            {appointments.length > 0 ? (
-                <div className={styles.appointmentList}>
-                    {appointments.map((appointment) => (
-                        <div
-                            key={appointment.id}
-                            className={`${styles.appointmentCard} ${appointment.status === 'Upcoming' ? styles.upcoming :
-                                    appointment.status === 'Completed' ? styles.completed : ''
-                                }`}
-                        >
-                            <div className={styles.appointmentHeader}>
-                                <h3>{appointment.type}</h3>
-                                <span className={styles.appointmentStatus}>{appointment.status}</span>
-                            </div>
-                            <div className={styles.appointmentDetails}>
-                                <p><strong>Date:</strong> {appointment.appointment_date}</p>
-                                <p><strong>Time:</strong> {appointment.time}</p>
-                                <p><strong>Doctor:</strong> {appointment.doctor}</p>
-                            </div>
-                            {appointment.status === 'Upcoming' && (
-                                <div className={styles.appointmentActions}>
-                                    <a
-                                        href={`/appointments/reschedule?id=${appointment.id}`}
-                                        className={styles.rescheduleButton}
-                                    >
-                                        Reschedule
-                                    </a>
-                                    <button className={styles.cancelButton}>Cancel</button>
+                {data.mine.length > 0 ? (
+                    <div className={styles.appointmentList}>
+                        {data.mine.map((a) => {
+                            const past = a.date < isoDay()
+                            const cancel = () => confirm('Cancel this appointment?')
+                                && run(supabase.from('appointments').delete().eq('id', a.id))
+                            return (
+                                <div key={a.id} className={`${styles.appointmentCard} ${a.status === 'checked_in' ? styles.completed : styles.upcoming}`}>
+                                    <div className={styles.appointmentHeader}>
+                                        <h2>{a.type}</h2>
+                                        <span className={styles.appointmentStatus}>
+                                            {past && a.status !== 'checked_in' ? 'Past' : LABELS[a.status]}
+                                        </span>
+                                    </div>
+                                    <div className={styles.appointmentDetails}>
+                                        <p><strong>Date:</strong> {a.date}</p>
+                                        <p><strong>Time:</strong> {hm(a.time)}</p>
+                                        <p><strong>Doctor:</strong> {a.doctor?.name}</p>
+                                        <p><strong>Location:</strong> {a.location}</p>
+                                    </div>
+                                    {canReschedule(a) && (
+                                        <div className={styles.appointmentActions}>
+                                            {canCheckIn(a) && <Link href={`/checkin/${a.id}`} className={styles.checkinLink}>Check in</Link>}
+                                            <Link href={`/appointments/reschedule?id=${a.id}`} className={styles.rescheduleButton}>Reschedule</Link>
+                                            <button type="button" className={styles.cancelButton} onClick={cancel} disabled={off}>Cancel</button>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p className={styles.noAppointments}>You have no appointments.</p>
-            )}
-        </div>
+                            )
+                        })}
+                    </div>
+                ) : (
+                    <p className={styles.noAppointments}>You have no appointments. <Link href="/appointments/book">Book one</Link>.</p>
+                )}
+            </main>
+        )}</Clinic>
     )
 }

@@ -1,6 +1,7 @@
 .authContainer {
     max-width: 500px;
     margin: 40px auto;
+    width: calc(100% - 24px);
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -39,7 +40,7 @@
 }
 
 .authButton {
-    background-color: #3498db;
+    background-color: #1f6fa8;
     color: white;
     padding: 12px;
     border: none;
@@ -50,7 +51,7 @@
 }
 
 .authButton:hover {
-    background-color: #2980b9;
+    background-color: #17567f;
 }
 
 .authLink {
@@ -60,10 +61,14 @@
 }
 
 .authLink a {
-    color: #3498db;
-    text-decoration: none;
+    color: #1f6fa8;
+    text-decoration: underline;
 }
 
 .authLink a:hover {
     text-decoration: underline;
+}
+
+.authError {
+    color: #a12318;
 }

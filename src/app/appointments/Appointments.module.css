@@ -42,6 +42,9 @@
 
 .formGroup input,
 .formGroup select {
+    width: 100%;
+    min-width: 0;
+    background-color: #fff;
     padding: 12px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -49,7 +52,7 @@
 }
 
 .appointmentButton {
-    background-color: #3498db;
+    background-color: #1f6fa8;
     color: white;
     padding: 12px;
     border: none;
@@ -60,7 +63,7 @@
 }
 
 .appointmentButton:hover {
-    background-color: #2980b9;
+    background-color: #17567f;
 }
 
 /* Appointment History Styles */
@@ -78,7 +81,7 @@
 }
 
 .upcoming {
-    border-left: 4px solid #3498db;
+    border-left: 4px solid #1f6fa8;
 }
 
 .completed {
@@ -92,9 +95,10 @@
     margin-bottom: 10px;
 }
 
-.appointmentHeader h3 {
+.appointmentHeader h2 {
     margin: 0;
     color: #2c3e50;
+    font-size: 18px;
 }
 
 .appointmentStatus {
@@ -106,12 +110,12 @@
 
 .upcoming .appointmentStatus {
     background-color: #e1f0fa;
-    color: #3498db;
+    color: #1f6fa8;
 }
 
 .completed .appointmentStatus {
     background-color: #e8f8f5;
-    color: #2ecc71;
+    color: #1e7e45;
 }
 
 .appointmentDetails {
@@ -125,12 +129,13 @@
 
 .appointmentActions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 16px;
 }
 
 .rescheduleButton {
-    background-color: #f39c12;
+    background-color: #9a5b00;
     color: white;
     padding: 8px 16px;
     border: none;
@@ -140,7 +145,7 @@
 }
 
 .cancelButton {
-    background-color: #e74c3c;
+    background-color: #c0392b;
     color: white;
     padding: 8px 16px;
     border: none;
@@ -159,4 +164,21 @@
     text-align: center;
     margin: 40px 0;
     color: #555;
+}
+.checkinLink {
+    background-color: #1e7e45;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.noAppointments a {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .formRow {
+        flex-direction: column;
+    }
 }

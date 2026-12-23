@@ -20,14 +20,14 @@
 .appointmentDetails h2 {
     margin-bottom: 15px;
     font-size: 18px;
-    color: #3498db;
+    color: #1f6fa8;
 }
 
 .detailsCard {
     background-color: #f8f9fa;
     border-radius: 8px;
     padding: 20px;
-    border-left: 4px solid #3498db;
+    border-left: 4px solid #1f6fa8;
 }
 
 .detailsCard p {
@@ -37,7 +37,7 @@
 .checkinButton {
     display: block;
     width: 100%;
-    background-color: #27ae60;
+    background-color: #1e7e45;
     color: white;
     padding: 15px;
     border: none;
@@ -49,7 +49,7 @@
 }
 
 .checkinButton:hover {
-    background-color: #219653;
+    background-color: #17653a;
 }
 
 .checkinButton:disabled {
@@ -60,7 +60,7 @@
 .checkinNote {
     text-align: center;
     font-size: 14px;
-    color: #7f8c8d;
+    color: #566263;
 }
 
 .checkinSuccess {
@@ -72,7 +72,7 @@
     width: 80px;
     height: 80px;
     margin: 0 auto 20px;
-    background-color: #27ae60;
+    background-color: #1e7e45;
     color: white;
     border-radius: 50%;
     font-size: 40px;
@@ -80,7 +80,7 @@
 }
 
 .checkinSuccess h2 {
-    color: #27ae60;
+    color: #1e7e45;
     margin-bottom: 15px;
 }
 
@@ -91,7 +91,7 @@
 
 .backButton {
     display: inline-block;
-    background-color: #3498db;
+    background-color: #1f6fa8;
     color: white;
     padding: 10px 20px;
     border-radius: 4px;

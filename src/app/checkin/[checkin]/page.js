@@ -1,87 +1,58 @@
 'use client'
-import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import Clinic from '@/components/Clinic'
+import { supabase } from '@/lib/supabase'
+import { canCheckIn, hm } from '@/lib/slots'
 import styles from './Checkin.module.css'
 
-export default function Checkin({ params }) {
-    const [loading, setLoading] = useState(false)
-    const [checkedIn, setCheckedIn] = useState(false)
-    const [appointment, setAppointment] = useState(null)
-
-    useEffect(() => {
-        // In a real app, fetch appointment details
-        setAppointment({
-            id: params.id,
-            type: 'General Checkup',
-            doctor: 'Dr. Smith',
-            date: '2025-05-02',
-            time: '10:30',
-            location: 'Main Clinic, Room 205'
-        })
-    }, [params.id])
-
-    const handleCheckin = async () => {
-        setLoading(true)
-        try {
-            const response = await fetch('/api/appointments/checkin', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ id: params.id })
-            })
-
-            if (response.ok) {
-                setCheckedIn(true)
-            }
-        } catch (error) {
-            console.error('Check-in error:', error)
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    if (!appointment) {
-        return <div className={styles.loading}>Loading appointment details...</div>
-    }
+export default function Checkin() {
+    const id = Number(useParams().checkin)
 
     return (
-        <div className={styles.checkinContainer}>
-            <h1 className={styles.checkinTitle}>Appointment Check-In</h1>
+        <Clinic>{({ data, off, run }) => {
+            const appointment = data.mine.find((a) => a.id === id)
+            if (!appointment) {
+                return <p className={styles.loading}>Appointment not found. <Link href="/appointments/history">Your appointments</Link></p>
+            }
+            return (
+                <main className={styles.checkinContainer}>
+                    <h1 className={styles.checkinTitle}>Appointment Check-In</h1>
 
-            {!checkedIn ? (
-                <>
-                    <div className={styles.appointmentDetails}>
-                        <h2>Your Appointment Details</h2>
-                        <div className={styles.detailsCard}>
-                            <p><strong>Doctor:</strong> {appointment.doctor}</p>
-                            <p><strong>Type:</strong> {appointment.type}</p>
-                            <p><strong>Date:</strong> {appointment.date}</p>
-                            <p><strong>Time:</strong> {appointment.time}</p>
-                            <p><strong>Location:</strong> {appointment.location}</p>
+                    {appointment.status !== 'checked_in' ? (
+                        <>
+                            <div className={styles.appointmentDetails}>
+                                <h2>Your Appointment Details</h2>
+                                <div className={styles.detailsCard}>
+                                    <p><strong>Doctor:</strong> {appointment.doctor?.name}</p>
+                                    <p><strong>Type:</strong> {appointment.type}</p>
+                                    <p><strong>Date:</strong> {appointment.date}</p>
+                                    <p><strong>Time:</strong> {hm(appointment.time)}</p>
+                                    <p><strong>Location:</strong> {appointment.location}</p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                className={styles.checkinButton}
+                                onClick={() => run(supabase.rpc('check_in', { p_id: appointment.id }))}
+                                disabled={off || !canCheckIn(appointment)}
+                            >
+                                Check In Now
+                            </button>
+
+                            <p className={styles.checkinNote}>You can check in on the day of the appointment.</p>
+                        </>
+                    ) : (
+                        <div className={styles.checkinSuccess} role="status">
+                            <div className={styles.successIcon} aria-hidden="true">✓</div>
+                            <h2>You are checked in</h2>
+                            <p>This is a demo, so nobody is waiting for you.</p>
+                            <Link href="/dashboard" className={styles.backButton}>Back to Dashboard</Link>
                         </div>
-                    </div>
-
-                    <button
-                        className={styles.checkinButton}
-                        onClick={handleCheckin}
-                        disabled={loading}
-                    >
-                        {loading ? 'Processing...' : 'Check In Now'}
-                    </button>
-
-                    <p className={styles.checkinNote}>
-                        Please check in when you arrive at the clinic
-                    </p>
-                </>
-            ) : (
-                <div className={styles.checkinSuccess}>
-                    <div className={styles.successIcon}>✓</div>
-                    <h2>Check-In Successful!</h2>
-                    <p>You have successfully checked in for your appointment.</p>
-                    <p>Please have a seat in the waiting area. A staff member will call you when the doctor is ready.</p>
-                    <a href="/dashboard" className={styles.backButton}>Back to Dashboard</a>
-                </div>
-            )}
-        </div>
+                    )}
+                </main>
+            )
+        }}</Clinic>
     )
 }

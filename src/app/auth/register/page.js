@@ -2,82 +2,57 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { useSession } from '@/lib/session'
 import styles from '../Auth.module.css'
 
 export default function Register() {
-    const [form, setForm] = useState({ name: '', email: '', password: '' })
+    const { loading, session, asleep, start } = useSession()
+    const [name, setName] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState('')
     const router = useRouter()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        try {
-            const response = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(form),
-            })
-
-            if (response.ok) {
-                router.push('/auth/login') // ✅ App Router navigation
-            } else {
-                const errorData = await response.json()
-                alert(errorData.error || 'Registration failed')
-            }
-        } catch (error) {
-            console.error('Registration error:', error)
-        }
+        if (name.trim().length < 2) return setError('Enter a name with at least 2 characters.')
+        setBusy(true)
+        setError('')
+        const message = await start(name.trim())
+        if (!message) return router.push('/dashboard')
+        setError(message)
+        setBusy(false)
     }
 
     return (
-        <>
-            <div className={styles.authContainer}>
-                <h1 className={styles.authTitle}>Create Account</h1>
+        <main className={styles.authContainer}>
+            <h1 className={styles.authTitle}>Start demo</h1>
+            {asleep || (session && !busy && !error) ? (
+                <p className={styles.authLink}>
+                    <Link href="/dashboard">{asleep ? 'Look at the sample data' : 'You already have a demo clinic. Continue to it'}</Link>
+                </p>
+            ) : (
                 <form className={styles.authForm} onSubmit={handleSubmit}>
                     <div className={styles.formGroup}>
-                        <label htmlFor="name">Full Name</label>
+                        <label htmlFor="name">Your name (a made-up one is fine)</label>
                         <input
                             id="name"
                             type="text"
-                            placeholder="Enter your name"
-                            value={form.name}
-                            onChange={e => setForm({ ...form, name: e.target.value })}
+                            autoComplete="off"
+                            minLength={2}
+                            maxLength={60}
+                            value={name}
+                            onChange={e => setName(e.target.value)}
                             required
                         />
                     </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="email">Email</label>
-                        <input
-                            id="email"
-                            type="email"
-                            placeholder="Enter your email"
-                            value={form.email}
-                            onChange={e => setForm({ ...form, email: e.target.value })}
-                            required
-                        />
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="password">Password</label>
-                        <input
-                            id="password"
-                            type="password"
-                            placeholder="Create a password"
-                            value={form.password}
-                            onChange={e => setForm({ ...form, password: e.target.value })}
-                            required
-                        />
-                    </div>
-
-                    <button className={styles.authButton} type="submit">Register</button>
+                    {error && <p className={styles.authError} role="alert">{error}</p>}
+                    <button className={styles.authButton} type="submit" disabled={loading || busy}>
+                        {busy ? 'Starting...' : 'Start demo'}
+                    </button>
                 </form>
-
-                <p className={styles.authLink}>
-                    Already have an account? <a href="/auth/login">Login</a>
-                </p>
-            </div>
-        </>
+            )}
+            <p className={styles.authLink}>No email or password. You get a private demo clinic that is deleted after 24 hours.</p>
+        </main>
     )
 }
