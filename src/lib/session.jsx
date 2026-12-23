@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ask, plain, supabase } from './supabase'
+import { isoDay } from './slots'
 
 const SessionContext = createContext(null)
 export const useSession = () => useContext(SessionContext)
@@ -39,8 +40,12 @@ export function SessionProvider({ children }) {
 
     // Returns an error message, or '' when the visitor can go on (live or sample data).
     const start = async (name) => {
-        let result = session ? {} : await ask(supabase.auth.signInAnonymously())
-        if (!result.error) result = await ask(supabase.rpc('start_demo', { p_name: name }))
+        // One time budget for both calls, so sample data appears within 8 seconds.
+        const deadline = Date.now() + 7500
+        let result = session ? {} : await ask(supabase.auth.signInAnonymously(), 7500)
+        if (!result.error) {
+            result = await ask(supabase.rpc('start_demo', { p_name: name, p_today: isoDay() }), deadline - Date.now())
+        }
         if (result.down) setAsleep(true)
         else if (result.error?.status === 429) return 'Too many demos were started from your network. Try again in an hour.'
         else if (result.error) return plain(result.error)

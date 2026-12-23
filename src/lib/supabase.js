@@ -6,14 +6,15 @@ export const supabase = createClient(
     { db: { schema: 'health' } },
 );
 
-// Awaits a Supabase call for at most 8 seconds. `down` means the database could not be reached.
-export async function ask(request) {
+// Awaits a Supabase call for at most 8 seconds by default. `down` means the database could not be reached.
+export async function ask(request, ms = 8000) {
     let timer;
     try {
-        const res = await Promise.race([request, new Promise((_, reject) => { timer = setTimeout(reject, 8000); })]);
+        const res = await Promise.race([request, new Promise((_, reject) => { timer = setTimeout(reject, ms); })]);
         const { data, error } = res;
         const status = res.status ?? error?.status;
-        const down = !!error && (error.name === 'AuthRetryableFetchError' || status === 0 || status >= 500);
+        // AuthUnknownError: the answer was not the API's JSON, as from a paused project.
+        const down = !!error && (['AuthRetryableFetchError', 'AuthUnknownError'].includes(error.name) || status === 0 || status >= 500);
         return { data, error, down };
     } catch {
         return { data: null, error: {}, down: true };

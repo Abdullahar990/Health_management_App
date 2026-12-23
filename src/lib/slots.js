@@ -8,7 +8,15 @@ export function isoDay(now = new Date(), plus = 0) {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-export const dateLimits = (now = new Date()) => ({ min: isoDay(now), max: isoDay(now, 180) });
+// The database accepts its own UTC day up to 180 days later, so stay inside that and the visitor's calendar.
+export function dateLimits(now = new Date()) {
+  const [first, second] = [isoDay(now), now.toISOString().slice(0, 10)].sort();
+  const [y, m, d] = first.split('-').map(Number);
+  return { min: second, max: isoDay(new Date(y, m - 1, d), 180) };
+}
+// For today, only the slots that have not started yet.
+export const openSlots = (date, now = new Date()) =>
+  date === isoDay(now) ? SLOTS.filter((s) => s > now.toTimeString().slice(0, 5)) : SLOTS;
 export const hm = (time) => time.slice(0, 5);
 export const canReschedule = (a) => a.status !== 'checked_in';
 export const canCheckIn = (a, now = new Date()) => a.status !== 'checked_in' && a.date === isoDay(now);

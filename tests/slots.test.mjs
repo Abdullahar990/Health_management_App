@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SLOTS, dateLimits, hm, canCheckIn, canReschedule, nextAppointment, isoDay } from '../src/lib/slots.js';
+import { SLOTS, openSlots, dateLimits, hm, canCheckIn, canReschedule, nextAppointment, isoDay } from '../src/lib/slots.js';
 
 // Local-time constructor on purpose: the limits must follow the visitor's calendar, not UTC.
 const now = new Date(2026, 11, 23, 0, 30);
@@ -11,10 +11,10 @@ test('half-hour slots run from 09:00 to 16:30', () => {
   assert.deepEqual([SLOTS[0], SLOTS[1], SLOTS.at(-1)], ['09:00', '09:30', '16:30']);
 });
 
-test('dates run from local today to 180 days ahead', () => {
-  assert.deepEqual(dateLimits(now), { min: '2026-12-23', max: '2027-06-21' });
-  assert.equal(dateLimits(new Date(2026, 11, 23, 23, 30)).min, '2026-12-23');
-  assert.equal(isoDay(now, 9), '2027-01-01');
+test('dates run from today to 180 days ahead', () => {
+  const noon = new Date(2026, 11, 23, 12, 0);
+  assert.deepEqual(dateLimits(noon), { min: '2026-12-23', max: '2027-06-21' });
+  assert.equal(isoDay(noon, 9), '2027-01-01');
 });
 
 test('database times are shown without seconds', () => {
@@ -39,4 +39,29 @@ test('next appointment is the soonest open one from today on', () => {
     row('2026-12-24', '11:00:00'), row('2026-12-24', '09:30:00')];
   assert.equal(nextAppointment(rows, now), rows[4]);
   assert.equal(nextAppointment([rows[1]], now), undefined);
+});
+
+// Fixed instants in a named zone: the database counts days in UTC.
+const at = (zone, instant) => { process.env.TZ = zone; return new Date(instant); };
+
+test('Los Angeles in the evening: the database is already on tomorrow', () => {
+  const evening = at('America/Los_Angeles', '2026-12-24T03:00:00Z'); // 23 Dec, 19:00
+  assert.deepEqual(dateLimits(evening), { min: '2026-12-24', max: '2027-06-21' });
+  assert.ok(canCheckIn(row('2026-12-23'), evening));
+  assert.deepEqual(openSlots('2026-12-23', evening), []);
+  assert.equal(openSlots('2026-12-24', evening).length, 16);
+});
+
+test('Lahore at 02:00: the database is still on yesterday', () => {
+  const night = at('Asia/Karachi', '2026-12-22T21:00:00Z'); // 23 Dec, 02:00
+  assert.deepEqual(dateLimits(night), { min: '2026-12-23', max: '2027-06-20' });
+  assert.ok(canCheckIn(row('2026-12-23'), night));
+  assert.ok(!canCheckIn(row('2026-12-22'), night));
+  assert.equal(openSlots('2026-12-23', night).length, 16);
+});
+
+test('slots that have started today are not offered', () => {
+  const noon = at('Asia/Karachi', '2026-12-23T07:00:00Z'); // 12:00
+  assert.equal(openSlots('2026-12-23', noon)[0], '12:30');
+  assert.equal(openSlots('2026-12-24', noon)[0], '09:00');
 });
