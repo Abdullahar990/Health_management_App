@@ -13,7 +13,7 @@ import { themeScript } from "@/lib/theme";
 // Fallback after the system fonts, so it is only downloaded where those are missing.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], preload: false });
 
-const title = "Health appointments: clinic booking demo";
+const title = "Clinic Demo: book a made-up appointment";
 const description = "A student demo of a clinic appointment system, with made-up patients and doctors. Not a real health service.";
 
 export const metadata = {

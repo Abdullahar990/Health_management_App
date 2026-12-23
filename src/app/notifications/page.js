@@ -3,7 +3,7 @@ import { Bell, CalendarCheck, CalendarClock, Info } from 'lucide-react'
 import { Loaded, useClinic } from '@/components/Clinic'
 import { ErrorNote, Note } from '@/components/States'
 import { supabase } from '@/lib/supabase'
-import { shortDay } from '@/lib/booking'
+import { readable, shortDay } from '@/lib/booking'
 import { isoDay } from '@/lib/slots'
 
 const ICONS = { welcome: Info, booking: CalendarCheck, reschedule: CalendarClock, check_in: CalendarCheck }
@@ -25,7 +25,7 @@ export default function Notifications() {
                                 <li key={n.id} className="row-item">
                                     <Icon className="icon" aria-hidden="true" />
                                     <span className="grow">
-                                        <span className={n.read ? 'muted' : 'unread'}>{n.message}</span>
+                                        <span className={n.read ? 'muted' : 'unread'}>{readable(n.message)}</span>
                                         <span className="muted">{shortDay(isoDay(new Date(n.created_at)))}{!n.read && ', new'}</span>
                                     </span>
                                     {!n.read && (

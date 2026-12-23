@@ -1,4 +1,6 @@
 /* Health appointments screens. The material and controls are in src/kit/glass.css. */
+:root { --field: var(--surface); --field-line: color-mix(in srgb, var(--ink-2) 45%, transparent); --sheet-foot: #dadbdd; }
+:root[data-theme="dark"] { --field: var(--surface-2); --sheet-foot: #10161c; }
 :root { --font: -apple-system, BlinkMacSystemFont, var(--font-inter), "Inter", "Segoe UI", Roboto, sans-serif; }
 
 html { scroll-padding: 100px 0 110px; }
@@ -47,10 +49,9 @@ a.btn { text-decoration: none; }
 .panel p a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Segmented filter: a glass pill under the top bar; the fields scroll inside it when they do not fit. */
-.filter-bar { position: sticky; z-index: 10; top: calc(81px + env(safe-area-inset-top)); display: flex; margin: 12px 0; pointer-events: none; }
+.filter-bar { position: sticky; z-index: 10; top: calc(86px + env(safe-area-inset-top)); display: flex; margin: 16px 0 20px; pointer-events: none; }
 .segmented-shell { max-width: 100%; border-radius: var(--pill); pointer-events: auto; }
 .segmented-scroll { overflow-x: auto; scrollbar-width: none; border-radius: inherit; }
-.segmented-scroll[data-more] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 .segmented-scroll .segmented { position: relative; display: grid; width: max-content; grid-auto-columns: max-content; }
 .segmented button { min-width: 56px; padding: 0 16px; white-space: nowrap; }
 
@@ -104,7 +105,7 @@ a.row-item .grow { flex-basis: 0; }
 /* Fields */
 .stack { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; min-width: 0; font-size: .9rem; font-weight: 600; }
-.field input, .later input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background-color: var(--surface); font-size: 1.04rem; font-weight: 500; }
+.field input, .later input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: var(--r-control); background-color: var(--field); font-size: 1.04rem; font-weight: 500; }
 .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
@@ -114,7 +115,7 @@ legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
 /* Day, time and choice buttons: a real radio under a solid face. */
 .day, .slot, .chip { position: relative; display: block; min-width: 0; }
 .day input, .slot input, .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.day span, .slot span, .chip span { display: grid; place-content: center; justify-items: center; min-height: 52px; border-radius: var(--r-control); background: var(--glass-press); font-weight: 600; pointer-events: none; }
+.day span, .slot span, .chip span { display: grid; place-content: center; justify-items: center; min-height: 52px; border-radius: var(--r-control); background: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); font-weight: 600; pointer-events: none; }
 .day input:checked + span, .slot input:checked + span, .chip input:checked + span { background: var(--accent); color: var(--accent-ink); }
 .day input:focus-visible + span, .slot input:focus-visible + span, .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .days { display: flex; gap: 6px; padding: 4px; margin: -4px; overflow-x: auto; scrollbar-width: thin; }
@@ -128,7 +129,9 @@ legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
 .slot span { line-height: 1.15; font-variant-numeric: tabular-nums; }
 .slot small { font-size: .72rem; font-weight: 500; }
 .slot input:disabled { cursor: default; }
-.slot input:disabled + span { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font-weight: 500; }
+/* Not free: no fill, a dashed outline, the time struck through and the reason in words. */
+.slot input:disabled + span { background: none; box-shadow: none; border: 1px dashed var(--field-line); color: var(--ink-2); font-weight: 400; text-decoration: line-through; }
+.slot input:disabled + span small { display: inline-block; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip span { min-height: 44px; padding: 0 14px; border-radius: var(--pill); font-size: .92rem; }
 
@@ -147,13 +150,13 @@ legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
 .sheet .btn-plain { background: var(--glass-press); }
 .big { min-height: 52px; white-space: normal; }
 /* The main action stays in reach while the times scroll. */
-.sheet-foot { position: sticky; bottom: -12px; display: grid; gap: 8px; margin: 0 -24px -18px; padding: 12px 24px; border-top: 1px solid var(--line); background: var(--glass-solid); }
+.sheet-foot { position: sticky; bottom: -12px; display: grid; gap: 8px; margin: 0 -24px -18px; padding: 12px 24px; border-top: 1px solid var(--line); background: var(--sheet-foot); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sheet-foot { background: var(--glass-solid); } }
 .sheet .note { justify-content: flex-start; padding: 12px 14px; border-radius: var(--r-control); background: var(--glass-press); text-align: left; }
 .sheet .note > div { justify-items: start; }
 .sheet .skeleton { background: var(--glass-press); }
 /* Text on glass is always --ink. */
 .sheet .muted, .sheet .slot input:disabled + span { color: var(--ink); }
-.sheet .field input, .sheet .later input { background-color: var(--glass-press); border-color: transparent; }
 .said { display: flex; gap: 12px; padding: 18px; border-radius: 22px; background: var(--glass-press); font-size: 1.12rem; font-weight: 600; }
 .said .icon { margin-top: 4px; }
 
@@ -162,6 +165,9 @@ legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
 @media (max-width: 760px) {
   .top-links { display: none; }
   .page { padding-top: 96px; }
+  /* Fields that do not fit run to the window's edge, so a label is cut there and the row reads as scrollable. */
+  .filter-bar { margin-right: -16px; }
+  .filter-bar .segmented-shell:has([data-more]) { border-radius: var(--pill) 0 0 var(--pill); }
   .tabs { position: fixed; z-index: 20; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 96px; padding: 5px; border-radius: 34px; }
   .tabs a { display: grid; place-items: center; gap: 1px; padding: 7px 0 6px; border-radius: 29px; font-size: .74rem; font-weight: 600; text-decoration: none; }
   .tabs a[aria-current] { background: var(--glass-press); font-weight: 700; }

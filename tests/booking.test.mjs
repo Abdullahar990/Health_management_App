@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { days, ics, longDay, nextFree, sayDay, shortDay, slotStates } from '../src/lib/booking.js';
+import { days, ics, longDay, nextFree, readable, sayDay, shortDay, slotStates } from '../src/lib/booking.js';
 import { SLOTS } from '../src/lib/slots.js';
 
 process.env.TZ = 'UTC';
@@ -55,4 +55,10 @@ test('calendar file: half an hour in local time, text escaped', () => {
   assert.ok(lines.includes('SUMMARY:Demo: Follow-up with Dr. A\\, B\\; C\\\\D'));
   assert.ok(lines.includes('LOCATION:North Clinic'));
   assert.ok(file.endsWith('END:VCALENDAR\r\n'));
+});
+
+test('dates and times inside a stored message are said in words', () => {
+  assert.equal(readable('Booked with Dr. Sample Amin on 2026-12-24 at 09:00.'), 'Booked with Dr. Sample Amin on Thu 24 Dec at 09:00.');
+  assert.equal(readable('Moved from 2027-01-04 10:00:00 to 2027-01-05 16:30.'), 'Moved from Mon 4 Jan at 10:00 to Tue 5 Jan at 16:30.');
+  assert.equal(readable('Room 000-0001 is ready.'), 'Room 000-0001 is ready.');
 });

@@ -1,4 +1,4 @@
-# Health appointments: clinic booking demo
+# Clinic Demo: clinic booking demo
 
 A student demo of a clinic appointment system, built with Next.js 16 and Supabase. All people in it are made up.
 It is not a real health service: do not enter real health information.

@@ -72,6 +72,17 @@ test('the field names do not run into each other on a phone', async ({ page }) =
   expect(cut).toEqual([]);
 });
 
+test('on a phone a field label is cut at the window edge, to show there are more', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await loaded(page);
+    const cut = await page.getByRole('group', { name: 'Field' }).getByRole('button')
+      .evaluateAll((all) => all.some((b) => { const r = b.getBoundingClientRect(); return r.left < innerWidth - 16 && r.right > innerWidth + 16; }));
+    expect(cut, `${width}px`).toBe(true);
+  }
+});
+
 test('links and images answer on every page', async ({ page, request }) => {
   await start(page);
   for (const path of ['/', '/appointments/history', '/notifications', '/admin', '/admin/doctors']) {
@@ -86,11 +97,14 @@ test('the field filter keeps a gap under the top bar when scrolled', async ({ pa
     await page.setViewportSize({ width, height: 420 });
     await page.goto('/');
     await loaded(page);
+    const group = await page.locator('.filter-bar .segmented-shell').boundingBox();
+    const first = await page.getByRole('list', { name: 'Doctors' }).getByRole('listitem').first().boundingBox();
+    expect(first.y - (group.y + group.height), `${width}px, first card`).toBeGreaterThanOrEqual(16);
     for (const y of [0, 60, 200, 2000]) {
       await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
       const bar = await page.getByRole('banner').boundingBox();
-      const filter = await page.getByRole('group', { name: 'Field' }).boundingBox();
-      expect(filter.y - (bar.y + bar.height), `${width}px at ${y}`).toBeGreaterThanOrEqual(10);
+      const filter = await page.locator('.filter-bar .segmented-shell').boundingBox();
+      expect(filter.y - (bar.y + bar.height), `${width}px at ${y}`).toBeGreaterThanOrEqual(16);
     }
   }
 });

@@ -42,6 +42,10 @@ export function sayDay(date, now = new Date()) {
   return shortDay(date);
 }
 
+// For showing stored messages: ISO dates, and the time after one, in the app's own wording.
+export const readable = (message) => message.replace(/\b(\d{4}-\d\d-\d\d)\b(?:( at)? (\d\d:\d\d)(?::\d\d)?)?/g,
+  (_, date, at, time) => (time ? `${shortDay(date)} at ${time}` : shortDay(date)));
+
 const text = (value) => String(value).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 const local = (date, minutes) => `${date.replaceAll('-', '')}T${String(Math.floor(minutes / 60)).padStart(2, '0')}${String(minutes % 60).padStart(2, '0')}00`;
 

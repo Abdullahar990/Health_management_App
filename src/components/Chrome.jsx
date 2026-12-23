@@ -7,6 +7,7 @@ import { useClinic } from './Clinic'
 import { ConfirmSheet } from './Sheet'
 import { useSession } from '@/lib/session'
 import { setTheme, watchTheme } from '@/lib/theme'
+import { readable } from '@/lib/booking'
 import { initRefraction } from '@/kit/glass.js'
 
 const SECTIONS = [['doctors', '/', 'Doctors', Stethoscope], ['appointments', '/appointments/history', 'Appointments', CalendarDays], ['clinic', '/admin', 'Clinic', LayoutGrid]]
@@ -76,7 +77,7 @@ export default function Chrome() {
         <>
             <div className="top-wrap">
                 <header className="top glass" data-refract>
-                    <Link href="/" className="brand" aria-label="Health demo, home"><HeartPulse className="icon" aria-hidden="true" /><span>Health demo</span></Link>
+                    <Link href="/" className="brand" aria-label="Clinic Demo, home"><HeartPulse className="icon" aria-hidden="true" /><span>Clinic Demo</span></Link>
                     <nav className="top-links" aria-label="Main">
                         {SECTIONS.map(([key, href, label]) => <Link key={key} className="btn btn-bar" href={href} aria-current={section === key ? 'page' : undefined}>{label}</Link>)}
                     </nav>
@@ -90,7 +91,7 @@ export default function Chrome() {
                 </header>
                 <div ref={bellMenu} id="bell-menu" className="menu glass" hidden={!bell.open}>
                     <p className="row">{unread ? `${unread} unread` : data?.notifications.length ? 'All read' : 'No notifications yet'}</p>
-                    {data?.notifications.slice(0, 3).map((n) => <p key={n.id} className="row note-line">{n.message}</p>)}
+                    {data?.notifications.slice(0, 3).map((n) => <p key={n.id} className="row note-line">{readable(n.message)}</p>)}
                     <Link className="row" href="/notifications" onClick={bell.close}>See all notifications</Link>
                 </div>
                 <div ref={displayMenu} id="display-menu" className="menu glass" data-refract hidden={!display.open}>
