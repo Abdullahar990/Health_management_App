@@ -6,7 +6,7 @@ import SlotPicker, { useSlot } from './SlotPicker'
 import { AsleepNote, ErrorNote, Skeleton } from './States'
 import { useToast } from './Toast'
 import { supabase } from '@/lib/supabase'
-import { canCheckIn, canReschedule, hm, isOpen, PASSED } from '@/lib/slots'
+import { canCheckIn, canReschedule, hm, isoDay, isOpen, PASSED } from '@/lib/slots'
 import { longDay, shortDay } from '@/lib/booking'
 import { closeSheet } from '@/lib/sheetHistory'
 
@@ -41,11 +41,12 @@ function Move({ appointment, data, close, title, asleep, off, message, setMessag
     const toast = useToast()
     const [slot, setSlot] = useSlot(data.appointments, appointment.doctor_id, appointment.id)
 
-    if (!canReschedule(appointment)) {
+    const over = appointment.date < isoDay()
+    if (!canReschedule(appointment) || over) {
         return (
             <Sheet title={title} onClose={close}>
                 <div className="sheet-body">
-                    <p>You have checked in, so this can no longer be moved.</p>
+                    <p>{over ? 'This visit is over' : 'You have checked in'}, so it can no longer be moved.</p>
                     <button type="button" className="btn btn-plain" onClick={close}>Your appointments</button>
                 </div>
             </Sheet>

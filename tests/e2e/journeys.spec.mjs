@@ -150,3 +150,24 @@ test('a visit that is over offers no Move and no Cancel', async ({ page, db }) =
   await expect(over.getByRole('link')).toHaveCount(0);
   await expect(over.getByRole('button')).toHaveCount(0);
 });
+
+test('after saving a doctor by keyboard, the focus is back on the button that opened the form', async ({ page }) => {
+  await start(page);
+  await page.goto('/admin/doctors');
+  const edit = page.getByRole('button', { name: /^Edit Dr\. Sample Amin/ });
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  await sheet(page).getByLabel('Phone (made-up)').fill('000-7777');
+  await page.keyboard.press('Enter');
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(edit).toBeFocused();
+});
+
+test('a typed address cannot move a visit that is over', async ({ page, db }) => {
+  await start(page);
+  const clinic = [...db.clinics.values()].at(-1);
+  clinic.appointments.push({ id: 901, patient_id: clinic.patients.find((p) => p.is_visitor).id, doctor_id: clinic.doctors[0].id, type: 'Vaccination', location: 'North Clinic', date: '2020-01-08', time: '09:00:00', status: 'scheduled' });
+  await page.goto('/appointments/reschedule?id=901');
+  await expect(sheet(page)).toBeVisible();
+  await expect(sheet(page).locator('.days')).toHaveCount(0);
+});

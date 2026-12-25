@@ -114,26 +114,28 @@ function DoctorForm({ doctor, off, run, message, onClose }) {
     )
 }
 
-function ClinicDoctors({ data, off, run, message, setMessage }) {
+function ClinicDoctors({ data, off, busy, run, message, setMessage }) {
     const toast = useToast()
     // null: no sheet. An object with an id edits that doctor, without one adds a doctor.
     const [form, setForm] = useState(null)
     const [doomed, setDoomed] = useState(null)
     const edit = (doctor) => { setMessage(''); setForm(doctor) }
+    // Not while saving: the button that opened the form gets the focus back when it closes.
+    const closed = off && !busy
     const remove = async () => {
         if (await run(doctors().delete().eq('id', doomed.id))) toast('Doctor deleted.')
         setDoomed(null)
     }
     return (
         <>
-            <button type="button" className="btn btn-primary add" disabled={off} onClick={() => edit(EMPTY)}>Add doctor</button>
+            <button type="button" className="btn btn-primary add" disabled={closed} onClick={() => edit(EMPTY)}>Add doctor</button>
             {!data.doctors.length ? <Note><p>There are no doctors yet.</p></Note> : (
                 <Table label="Doctors" columns={['Name', 'Field', 'Email', 'Phone', 'Available', 'Actions']} rows={data.doctors.map((d) => [d.id,
                     d.name, d.specialization, d.email, d.phone,
                     <label key="a" className="tap"><input type="checkbox" role="switch" className="switch" aria-label={`${d.name} available`} checked={d.available} disabled={off}
                         onChange={() => run(doctors().update({ available: !d.available }).eq('id', d.id))} /></label>,
                     <span key="x" className="actions">
-                        <button type="button" className="btn btn-plain" disabled={off} onClick={() => edit(d)} aria-label={`Edit ${d.name}`}>Edit</button>
+                        <button type="button" className="btn btn-plain" disabled={closed} onClick={() => edit(d)} aria-label={`Edit ${d.name}`}>Edit</button>
                         <button type="button" className="btn btn-plain" disabled={off} onClick={() => setDoomed(d)} aria-label={`Delete ${d.name}`}>Delete</button>
                     </span>])} />
             )}
