@@ -131,3 +131,18 @@ test('a clinic that could not be made keeps the form and says why', async ({ pag
   await page.getByRole('button', { name: 'Start demo' }).click();
   await expect(page).toHaveURL('/appointments/history');
 });
+
+test('the database falls asleep while a doctor is edited: the form says so, and Escape leaves the focus on the page', async ({ page, db }) => {
+  await start(page);
+  await page.goto('/admin/doctors');
+  await page.getByRole('button', { name: /^Edit Dr\. Sample Amin/ }).focus();
+  await page.keyboard.press('Enter');
+  await sheet(page).getByLabel('Phone (made-up)').fill('000-7777');
+  db.fail(/rest/, 503);
+  await page.keyboard.press('Enter');
+  await expect(sheet(page)).toContainText('The database is asleep, so changes are off.');
+  await expect(sheet(page).getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});

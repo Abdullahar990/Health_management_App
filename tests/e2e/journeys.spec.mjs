@@ -168,6 +168,6 @@ test('a typed address cannot move a visit that is over', async ({ page, db }) =>
   const clinic = [...db.clinics.values()].at(-1);
   clinic.appointments.push({ id: 901, patient_id: clinic.patients.find((p) => p.is_visitor).id, doctor_id: clinic.doctors[0].id, type: 'Vaccination', location: 'North Clinic', date: '2020-01-08', time: '09:00:00', status: 'scheduled' });
   await page.goto('/appointments/reschedule?id=901');
-  await expect(sheet(page)).toBeVisible();
+  await expect(sheet(page)).toContainText('This visit is over, so it can no longer be moved.');
   await expect(sheet(page).locator('.days')).toHaveCount(0);
 });

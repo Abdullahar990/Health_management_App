@@ -171,7 +171,7 @@ legend { margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 4px 8px 12px; }
 .sheet-head h2 { min-width: 0; padding-top: 4px; font-size: clamp(1.4rem, 5vw, 1.8rem); }
 .sheet-head .icon-btn { flex: none; background: var(--glass-press); }
-.sheet h2:focus { outline: 0; } /* focused by code, never by Tab */
+.sheet h2:focus, h1:focus { outline: 0; } /* focused by code, never by Tab */
 .sheet-copy { display: grid; gap: 8px; padding: 10px 12px 8px; }
 .sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 12px 6px; }
 .sheet-head + .sheet-body > .btn:first-child { margin-top: 8px; }

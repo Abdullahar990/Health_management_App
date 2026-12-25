@@ -6,7 +6,7 @@ import { Loaded, useClinic } from './Clinic'
 import Segmented from './Segmented'
 import Sheet, { ConfirmSheet } from './Sheet'
 import { KEEP } from './StartForm'
-import { ErrorNote, Note } from './States'
+import { AsleepNote, ErrorNote, Note } from './States'
 import { useToast } from './Toast'
 import { supabase } from '@/lib/supabase'
 import { hm } from '@/lib/slots'
@@ -84,7 +84,7 @@ const FIELDS = [
 ]
 const doctors = () => supabase.from('doctors')
 
-function DoctorForm({ doctor, off, run, message, onClose }) {
+function DoctorForm({ doctor, asleep, off, run, message, onClose }) {
     const toast = useToast()
     const [form, setForm] = useState(doctor)
     const submit = async (e) => {
@@ -107,6 +107,7 @@ function DoctorForm({ doctor, off, run, message, onClose }) {
                 <label className="line">Available for booking
                     <input type="checkbox" role="switch" className="switch" checked={form.available} onChange={(e) => setForm({ ...form, available: e.target.checked })} />
                 </label>
+                {asleep && <AsleepNote>The database is asleep, so changes are off.</AsleepNote>}
                 {message && <p className="problem" role="alert">{message}</p>}
                 <button type="submit" className="btn btn-primary big" disabled={off}>{doctor.id ? 'Save changes' : 'Add doctor'}</button>
             </form>
@@ -114,7 +115,7 @@ function DoctorForm({ doctor, off, run, message, onClose }) {
     )
 }
 
-function ClinicDoctors({ data, off, busy, run, message, setMessage }) {
+function ClinicDoctors({ data, asleep, off, busy, run, message, setMessage }) {
     const toast = useToast()
     // null: no sheet. An object with an id edits that doctor, without one adds a doctor.
     const [form, setForm] = useState(null)
@@ -139,7 +140,7 @@ function ClinicDoctors({ data, off, busy, run, message, setMessage }) {
                         <button type="button" className="btn btn-plain" disabled={off} onClick={() => setDoomed(d)} aria-label={`Delete ${d.name}`}>Delete</button>
                     </span>])} />
             )}
-            {form && <DoctorForm doctor={form} off={off} run={run} message={message} onClose={() => setForm(null)} />}
+            {form && <DoctorForm doctor={form} asleep={asleep} off={off} run={run} message={message} onClose={() => setForm(null)} />}
             {doomed && (
                 <ConfirmSheet title={`Delete ${doomed.name}?`} action="Delete doctor" onConfirm={remove} onClose={() => setDoomed(null)}>
                     <p>Their appointments are deleted too.</p>

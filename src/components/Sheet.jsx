@@ -26,6 +26,12 @@ export default function Sheet({ title, onClose, children }) {
         return () => {
             dialog.close();
             if (opener?.isConnected) opener.focus({ preventScroll: true });
+            // The database can fall asleep meanwhile, and a button that is off takes no focus.
+            if (document.activeElement !== opener) {
+                const heading = document.querySelector('main h1');
+                heading?.setAttribute('tabindex', '-1');
+                heading?.focus({ preventScroll: true });
+            }
         };
     }, []);
 
