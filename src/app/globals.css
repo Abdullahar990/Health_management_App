@@ -96,6 +96,7 @@ a.row-item .grow, .row-item.off .grow { flex-basis: 0; }
 
 /* Admin */
 .page > .segmented-shell { width: fit-content; margin: 0 0 20px; }
+@media (max-width: 430px) { .page > .segmented-shell .segmented button { padding: 0 11px; } }
 @media (max-width: 359px) { .page > .segmented-shell .segmented button { min-width: 0; padding: 0 7px; font-size: .9rem; } }
 .add { display: flex; width: max-content; margin: 0 0 20px; }
 .table { width: 100%; border-collapse: collapse; border-radius: var(--r-card); background: var(--surface); box-shadow: 0 0 0 .5px var(--line); font-size: .95rem; }

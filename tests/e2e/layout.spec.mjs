@@ -89,12 +89,16 @@ test('on a phone the filter fades at the window edge while there are more fields
   }
 });
 
-test('all three clinic sections fit on the smallest phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+test('all three clinic sections fit on every phone, also in Inter, which is wider than the Apple font', async ({ page }) => {
   await page.goto('/admin');
   const scroller = page.locator('.segmented-scroll');
   await expect(scroller).toBeVisible();
-  expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.addStyleTag({ content: ':root { --font: var(--font-inter) !important; }' });
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 340, 360, 375, 390, 412, 431]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect.poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth), `${width}px`).toBeLessThanOrEqual(1);
+  }
 });
 
 test('a visitor with a clinic gets a button back to it, not a bare link', async ({ page }) => {
