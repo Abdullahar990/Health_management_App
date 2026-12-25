@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CalendarPlus, Check } from 'lucide-react'
 import { useClinic } from './Clinic'
@@ -54,6 +54,9 @@ function Booking({ doctor, hold, close }) {
     const [type, setType] = useState(TYPES[0])
     const [location, setLocation] = useState(LOCATIONS[0])
     const [booked, setBooked] = useState(null)
+    // Starting the demo takes a moment. Whoever closes the sheet or goes back in that time does not want the booking.
+    const stopped = useRef(false), gone = useRef(false)
+    useEffect(() => { gone.current = false; return () => { gone.current = true } }, [])
 
     const book = async (doctorId) => {
         const ok = await run(supabase.rpc('book', { p_doctor: doctorId, p_type: type, p_location: location, p_date: slot.date, p_time: slot.time }))
@@ -62,10 +65,12 @@ function Booking({ doctor, hold, close }) {
     }
 
     const startAndBook = async (name) => {
+        stopped.current = false
         hold(doctor)
         const error = await start(name)
         if (error) return error
         const next = await refresh()
+        if (gone.current) return
         // Down: the app now shows the asleep notice, and booking is off.
         const real = next.data?.doctors.find((d) => d.name === doctor.name)
         if (!real) {
@@ -74,7 +79,7 @@ function Booking({ doctor, hold, close }) {
         }
         hold(real)
         replaceSheet(`/appointments/book?doctor_id=${real.id}`)
-        await book(real.id)
+        if (!stopped.current) await book(real.id)
     }
 
     const submit = (e) => {
@@ -104,7 +109,7 @@ function Booking({ doctor, hold, close }) {
                     <StartForm onName={startAndBook} disabled={asleep}>
                         <p className="small">This is a student demo. Do not enter real health information.</p>
                     </StartForm>
-                    <button type="button" className="btn btn-plain" onClick={() => setStep('pick')}>Back</button>
+                    <button type="button" className="btn btn-plain" onClick={() => { stopped.current = true; setStep('pick') }}>Back</button>
                 </div>
             )}
             {step === 'pick' && !data && (

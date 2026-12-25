@@ -7,6 +7,8 @@ export default function Sheet({ title, onClose, children }) {
     const ref = useRef(null);
     const titleId = useId();
     const closing = useRef(false);
+    // Only a press that begins outside closes: selecting text may end outside, and the sheet has a rim.
+    const outside = useRef(false);
     // Once only: Chrome can fire both `cancel` and `close` for one Esc, which would go back twice.
     const close = () => {
         if (closing.current) return;
@@ -37,7 +39,11 @@ export default function Sheet({ title, onClose, children }) {
         <dialog ref={ref} className="sheet glass" data-refract aria-labelledby={titleId}
             onCancel={(e) => { e.preventDefault(); close(); }}
             onClose={(e) => { if (!e.currentTarget.open && e.currentTarget.isConnected) close(); }}
-            onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+            onPointerDown={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              outside.current = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            }}
+            onClick={(e) => { if (outside.current && e.target === e.currentTarget) close(); }}>
             <div className="sheet-scroll">
                 <div className="sheet-head">
                     <h2 id={titleId} tabIndex={-1}>{title}</h2>

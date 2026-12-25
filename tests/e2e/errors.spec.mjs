@@ -95,3 +95,39 @@ test('a deleted clinic falls back to the sample doctors', async ({ page, db }) =
   await page.goto('/');
   await expect(page.getByText('These are sample doctors and times')).toBeVisible();
 });
+
+for (const [way, leave, address] of [
+  ['closing the sheet', (page) => page.keyboard.press('Escape'), '/'],
+  ['Back', (page) => sheet(page).getByRole('button', { name: 'Back', exact: true }).click(), /\/appointments\/book/],
+]) {
+  test(`${way} while the demo starts stops the booking`, async ({ page }) => {
+    const booked = [];
+    page.on('request', (r) => { if (r.url().includes('/rpc/book')) booked.push(r.url()); });
+    await page.goto('/');
+    await loaded(page);
+    await doctor(page, 'Amin').click();
+    await bookTomorrow(page);
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(/rpc\/start_demo/, async (route) => { await held; await route.fallback(); });
+    await giveName(page, 'Ada');
+    await expect(sheet(page).getByRole('button', { name: 'Starting...' })).toBeVisible();
+    await leave(page);
+    const ready = page.waitForResponse(/rest\/v1\/doctors/);
+    release();
+    await ready;
+    await page.waitForTimeout(500); // time for the booking that must not come
+    expect(booked).toEqual([]);
+    await expect(page).toHaveURL(address);
+  });
+}
+
+test('a clinic that could not be made keeps the form and says why', async ({ page, db }) => {
+  db.fail(/rpc\/start_demo/, 400, 1);
+  await page.goto('/auth/register');
+  await page.getByLabel('Your name (a made-up one is fine)').fill('Ada');
+  await page.getByRole('button', { name: 'Start demo' }).click();
+  await expect(page.locator('.problem')).toBeVisible();
+  await page.getByRole('button', { name: 'Start demo' }).click();
+  await expect(page).toHaveURL('/appointments/history');
+});

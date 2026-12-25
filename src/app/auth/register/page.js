@@ -6,7 +6,7 @@ import StartForm, { KEEP } from '@/components/StartForm'
 import { useSession } from '@/lib/session'
 
 export default function Register() {
-    const { loading, session, asleep, start } = useSession()
+    const { loading, session, asleep, starting, start } = useSession()
     const [busy, setBusy] = useState(false)
     const router = useRouter()
 
@@ -22,7 +22,7 @@ export default function Register() {
         <main className="page narrow">
             <h1>Start demo</h1>
             <div className="panel">
-                {asleep || (session && !busy) ? (
+                {asleep || (session && !busy && !starting) ? (
                     <>
                         <p><Link href="/appointments/history">{asleep ? 'Look at the sample data' : 'You already have a demo clinic. Continue to it'}</Link></p>
                         <p className="small">{KEEP}</p>

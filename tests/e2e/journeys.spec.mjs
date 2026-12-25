@@ -114,3 +114,19 @@ test('a name typed before the page has started is kept', async ({ page }) => {
   await page.getByRole('button', { name: 'Start demo' }).click(); // enabled only once the page has started
   await expect(page).toHaveURL('/appointments/history');
 });
+
+test('a selection that ends outside the sheet does not close it, a press outside does', async ({ page }) => {
+  await start(page);
+  await page.goto('/admin/doctors');
+  await page.getByRole('button', { name: 'Add doctor' }).click();
+  const input = sheet(page).getByLabel('Name');
+  await input.fill('Kept');
+  const field = await input.boundingBox();
+  await page.mouse.move(field.x + 40, field.y + field.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(3, 3, { steps: 6 }); // the corner is outside every sheet
+  await page.mouse.up();
+  await expect(input).toHaveValue('Kept');
+  await page.mouse.click(3, 3);
+  await expect(sheet(page)).toHaveCount(0);
+});
