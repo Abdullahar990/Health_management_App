@@ -92,6 +92,7 @@ test('a doctor who takes no bookings has the initials beside the name, like the 
 });
 
 test('a time slot keeps its reason on one line', async ({ page }) => {
+  await page.clock.setFixedTime(new Date().setHours(8, 0, 0, 0)); // later in the day the visitor's own 16:30 has passed
   await start(page);
   await page.setViewportSize({ width: 320, height: 700 });
   await page.getByRole('link', { name: /^Move/ }).first().click();
