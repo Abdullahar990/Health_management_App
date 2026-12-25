@@ -25,6 +25,11 @@ test('next free time skips passed and taken slots and full days', () => {
   assert.deepEqual(nextFree(full, 1, new Date(2027, 0, 4, 17)), { date: '2027-01-06', time: '09:00' });
 });
 
+test('after the last slot has started, the next free time is on the next day with one', () => {
+  assert.deepEqual(nextFree([], 1, new Date(2027, 0, 4, 16, 29)), { date: '2027-01-04', time: '16:30' });
+  assert.deepEqual(nextFree([], 1, new Date(2027, 0, 4, 16, 30)), { date: '2027-01-05', time: '09:00' });
+});
+
 test('no free slot in 180 days gives null', () => {
   const all = Array.from({ length: 182 }, (_, i) => new Date(Date.UTC(2027, 0, 4 + i)).toISOString().slice(0, 10))
     .flatMap((d) => SLOTS.map((t) => taken(1, d, t)));

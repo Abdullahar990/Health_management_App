@@ -6,18 +6,21 @@ import Segmented from './Segmented'
 import SheetLink from './SheetLink'
 import { Note } from './States'
 import { nextFree, sayDay } from '@/lib/booking'
+import useClock from '@/lib/useClock'
 
 export const initials = (name) => name.replace(/^Dr\.\s*(Sample\s+)?/, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 
 function availability(doctor, appointments) {
     if (!doctor.available) return { words: 'Not taking bookings' }
     const free = nextFree(appointments, doctor.id)
-    return free ? { words: `Next free: ${sayDay(free.date)}, ${free.time}`, soon: true } : { words: 'No free time in the next 6 months' }
+    // The day and time stay on one line together.
+    return free ? { words: `Next free: ${`${sayDay(free.date)}, ${free.time}`.replaceAll(' ', '\u00a0')}`, soon: true } : { words: 'No free time in the next 6 months' }
 }
 
 // The home page is the first step of booking: who to see.
 export default function Doctors() {
     const [field, setField] = useState('')
+    useClock()
     return (
         <main className="page narrow">
             <h1>Who would you like to see?</h1>

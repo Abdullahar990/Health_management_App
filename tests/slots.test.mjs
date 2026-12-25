@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SLOTS, openSlots, dateLimits, hm, canCheckIn, canReschedule, nextAppointment, isoDay } from '../src/lib/slots.js';
+import { SLOTS, isOpen, openSlots, dateLimits, hm, canCheckIn, canReschedule, nextAppointment, isoDay } from '../src/lib/slots.js';
 
 // Pinned so the results do not depend on the machine; the last tests switch zones themselves.
 process.env.TZ = 'UTC';
@@ -65,4 +65,26 @@ test('slots that have started today are not offered', () => {
   const noon = at('Asia/Karachi', '2026-12-23T07:00:00Z'); // 12:00
   assert.equal(openSlots('2026-12-23', noon)[0], '12:30');
   assert.equal(openSlots('2026-12-24', noon)[0], '09:00');
+});
+
+// The wall clock the visitor sees, on 23 December.
+const clock = (h, m, s = 0) => { process.env.TZ = 'UTC'; return new Date(2026, 11, 23, h, m, s); };
+
+test('a slot closes the moment it starts', () => {
+  assert.ok(isOpen('2026-12-23', '12:00', clock(11, 59, 59)));
+  assert.ok(!isOpen('2026-12-23', '12:00', clock(12, 0)));
+  assert.ok(!isOpen('2026-12-23', '12:00', clock(12, 0, 1)));
+  assert.ok(isOpen('2026-12-23', '12:30', clock(12, 0)));
+});
+
+test('once the last slot has started today has none, and tomorrow has all', () => {
+  assert.deepEqual(openSlots('2026-12-23', clock(16, 29)), ['16:30']);
+  assert.deepEqual(openSlots('2026-12-23', clock(16, 30)), []);
+  assert.equal(openSlots('2026-12-24', clock(16, 30)).length, 16);
+});
+
+test('a day that is over, and no time at all, are never open', () => {
+  assert.deepEqual(openSlots('2026-12-22', clock(8, 0)), []);
+  assert.ok(!isOpen('2026-12-22', '16:30', clock(0, 0)));
+  assert.ok(!isOpen('2026-12-24', '', clock(8, 0)));
 });

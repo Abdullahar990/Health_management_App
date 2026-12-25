@@ -10,6 +10,7 @@ import { AsleepNote, ErrorNote, Note, Skeleton } from './States'
 import { useSession } from '@/lib/session'
 import { supabase } from '@/lib/supabase'
 import { ics, longDay, shortDay } from '@/lib/booking'
+import { isOpen, PASSED } from '@/lib/slots'
 import { closeSheet, replaceSheet } from '@/lib/sheetHistory'
 
 const TYPES = ['General Checkup', 'Consultation', 'Follow-up', 'Vaccination', 'Specialist Referral']
@@ -58,7 +59,17 @@ function Booking({ doctor, hold, close }) {
     const stopped = useRef(false), gone = useRef(false)
     useEffect(() => { gone.current = false; return () => { gone.current = true } }, [])
 
+    // The sheet may have been open for a while.
+    const late = () => {
+        if (isOpen(slot.date, slot.time)) return false
+        setStep('pick')
+        setSlot({ date: slot.date, time: '' })
+        setMessage(PASSED)
+        return true
+    }
+
     const book = async (doctorId) => {
+        if (late()) return
         const ok = await run(supabase.rpc('book', { p_doctor: doctorId, p_type: type, p_location: location, p_date: slot.date, p_time: slot.time }))
         setStep(ok ? 'done' : 'pick')
         if (ok) setBooked({ date: slot.date, time: slot.time, type, location })
@@ -84,8 +95,8 @@ function Booking({ doctor, hold, close }) {
 
     const submit = (e) => {
         e.preventDefault()
-        if (preview) setStep('name')
-        else book(doctor.id)
+        if (!preview) book(doctor.id)
+        else if (!late()) setStep('name')
     }
 
     const when = slot.time ? `${shortDay(slot.date)}, ${slot.time}` : ''
@@ -105,7 +116,7 @@ function Booking({ doctor, hold, close }) {
             )}
             {step === 'name' && (
                 <div className="sheet-body">
-                    <p>Booking {doctor.name}, {when}.</p>
+                    <p>Booking {doctor.name}{when && `, ${when}`}.</p>
                     <StartForm onName={startAndBook} disabled={asleep}>
                         <p className="small">This is a student demo. Do not enter real health information.</p>
                     </StartForm>
@@ -126,7 +137,7 @@ function Booking({ doctor, hold, close }) {
                     <Choice name="place" legend="Place" options={LOCATIONS} value={location} onChange={setLocation} />
                     <div className="sheet-foot">
                         {message && <Note role="alert">{message}</Note>}
-                        <button type="submit" className="btn btn-primary big" disabled={!slot.time || asleep || busy}>{when ? `Book ${when}` : 'Choose a time'}</button>
+                        <button type="submit" className="btn btn-primary big" disabled={!slot.time || asleep || busy}>{when ? <>Book <span className="nowrap">{when}</span></> : 'Choose a time'}</button>
                     </div>
                 </form>
             )}

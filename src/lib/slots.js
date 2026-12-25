@@ -14,9 +14,14 @@ export function dateLimits(now = new Date()) {
   const [y, m, d] = first.split('-').map(Number);
   return { min: second, max: isoDay(new Date(y, m - 1, d), 180) };
 }
-// For today, only the slots that have not started yet.
-export const openSlots = (date, now = new Date()) =>
-  date === isoDay(now) ? SLOTS.filter((s) => s > now.toTimeString().slice(0, 5)) : SLOTS;
+// For today, only the slots that have not started yet. A day that is over has none.
+export const openSlots = (date, now = new Date()) => {
+  if (date < isoDay(now)) return [];
+  return date === isoDay(now) ? SLOTS.filter((s) => s > now.toTimeString().slice(0, 5)) : SLOTS;
+};
+// Asked again when the form is sent: the database accepts times that have passed today.
+export const isOpen = (date, time, now = new Date()) => openSlots(date, now).includes(time);
+export const PASSED = 'That time has passed. Choose another one.';
 export const hm = (time) => time.slice(0, 5);
 export const canReschedule = (a) => a.status !== 'checked_in';
 export const canCheckIn = (a, now = new Date()) => a.status !== 'checked_in' && a.date === isoDay(now);

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { dayParts, days, longDay, shortDay, slotStates } from '@/lib/booking'
 import { dateLimits } from '@/lib/slots'
+import useClock from '@/lib/useClock'
 
 const WHY = { taken: 'Taken', passed: 'Passed', current: 'Yours now' }
 
@@ -10,6 +11,7 @@ const firstOpen = (appointments, doctor, own) =>
 
 // Day, then half-hour slot. `value` is { date, time }; time is '' until chosen.
 export function useSlot(appointments, doctor, own) {
+    useClock()
     const [value, setValue] = useState(() => ({ date: firstOpen(appointments, doctor, own), time: '' }))
     // A time that was taken meanwhile is no longer chosen.
     const free = value.time && slotStates(appointments, doctor, value.date, new Date(), own).some((s) => s.time === value.time && s.state === 'free')
@@ -27,7 +29,7 @@ export default function SlotPicker({ appointments, doctor, own, value, onChange 
         <>
             <fieldset>
                 <legend>Day</legend>
-                <div className="days">
+                <div className="days-box"><div className="days">
                     {strip.map((date) => {
                         const p = dayParts(date)
                         return (
@@ -37,7 +39,7 @@ export default function SlotPicker({ appointments, doctor, own, value, onChange 
                             </label>
                         )
                     })}
-                </div>
+                </div></div>
                 <label className="later">Or a later day
                     <input type="date" min={min} max={max} value={value.date} onChange={(e) => e.target.value && onChange({ date: e.target.value, time: '' })} />
                 </label>

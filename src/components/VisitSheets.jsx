@@ -6,7 +6,7 @@ import SlotPicker, { useSlot } from './SlotPicker'
 import { AsleepNote, ErrorNote, Skeleton } from './States'
 import { useToast } from './Toast'
 import { supabase } from '@/lib/supabase'
-import { canCheckIn, canReschedule, hm } from '@/lib/slots'
+import { canCheckIn, canReschedule, hm, isOpen, PASSED } from '@/lib/slots'
 import { longDay, shortDay } from '@/lib/booking'
 import { closeSheet } from '@/lib/sheetHistory'
 
@@ -54,6 +54,7 @@ function Move({ appointment, data, close, title, asleep, off, message, setMessag
 
     const submit = async (e) => {
         e.preventDefault()
+        if (!isOpen(slot.date, slot.time)) return setMessage(PASSED)
         if (await run(supabase.rpc('reschedule', { p_id: appointment.id, p_date: slot.date, p_time: slot.time }))) {
             toast(`Moved to ${shortDay(slot.date)}, ${slot.time}.`)
             close()
@@ -70,7 +71,7 @@ function Move({ appointment, data, close, title, asleep, off, message, setMessag
                 <div className="sheet-foot">
                     {message && <p className="problem" role="alert">{message}</p>}
                     <button type="submit" className="btn btn-primary big" disabled={!slot.time || off}>
-                        {slot.time ? `Move to ${shortDay(slot.date)}, ${slot.time}` : 'Choose a time'}
+                        {slot.time ? <>Move to <span className="nowrap">{shortDay(slot.date)}, {slot.time}</span></> : 'Choose a time'}
                     </button>
                 </div>
             </form>
