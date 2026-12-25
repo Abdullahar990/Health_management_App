@@ -4,7 +4,7 @@ import { dayParts, days, longDay, shortDay, slotStates } from '@/lib/booking'
 import { dateLimits } from '@/lib/slots'
 import useClock from '@/lib/useClock'
 
-const WHY = { taken: 'Taken', passed: 'Passed', current: 'Yours now' }
+const WHY = { taken: 'Taken', passed: 'Passed', current: 'Yours' }
 
 const firstOpen = (appointments, doctor, own) =>
     days().find((d) => slotStates(appointments, doctor, d, new Date(), own).some((s) => s.state === 'free')) ?? days()[0]

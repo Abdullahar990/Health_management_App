@@ -19,7 +19,7 @@ export default function Register() {
     }
 
     return (
-        <main className="page narrow">
+        <main className="page short">
             <h1>Start demo</h1>
             <div className="panel">
                 {asleep || (session && !busy && !starting) ? (

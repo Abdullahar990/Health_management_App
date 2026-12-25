@@ -20,9 +20,12 @@ export default function Segmented({ label, items, value, onChange }) {
         watcher.observe(group)
         watcher.observe(scroller)
         scroller.addEventListener('scroll', more, { passive: true })
+        // The sliding thumb counts as content until it arrives, so measure again then.
+        group.addEventListener('transitionend', more)
         return () => {
             watcher.disconnect()
             scroller.removeEventListener('scroll', more)
+            group.removeEventListener('transitionend', more)
         }
     })
     return (

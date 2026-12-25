@@ -3,7 +3,7 @@ import { Note } from '@/components/States'
 
 export default function NotFound() {
     return (
-        <main className="page narrow">
+        <main className="page short">
             <h1>Page not found</h1>
             <Note>
                 <p>There is nothing at this address.</p>

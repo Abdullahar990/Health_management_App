@@ -22,7 +22,7 @@ export default function Doctors() {
     const [field, setField] = useState('')
     useClock()
     return (
-        <main className="page narrow">
+        <main className="page">
             <h1>Who would you like to see?</h1>
             <Loaded label="Loading doctors...">{({ data, preview }) => {
                 const fields = [...new Set(data.doctors.map((d) => d.specialization))]
@@ -37,7 +37,7 @@ export default function Doctors() {
                             </div>
                         )}
                         {!shown.length && <Note><p>There are no doctors yet.</p></Note>}
-                        <ul className="rows" aria-label="Doctors">
+                        <ul className="rows cards" aria-label="Doctors">
                             {shown.map((doctor) => {
                                 const { words, soon } = availability(doctor, data.appointments)
                                 const inside = (

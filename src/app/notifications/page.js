@@ -11,7 +11,7 @@ const ICONS = { welcome: Info, booking: CalendarCheck, reschedule: CalendarClock
 export default function Notifications() {
     const { message } = useClinic()
     return (
-        <main className="page narrow">
+        <main className="page">
             <h1>Notifications</h1>
             {message && <ErrorNote>{message}</ErrorNote>}
             <Loaded label="Loading notifications...">{({ data, off, run }) => (

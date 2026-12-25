@@ -52,7 +52,7 @@ export default function Appointments() {
     }
 
     return (
-        <main className="page narrow">
+        <main className="page">
             <h1>My appointments</h1>
             {message && <ErrorNote>{message}</ErrorNote>}
             <Loaded label="Loading appointments...">{({ data }) => {
