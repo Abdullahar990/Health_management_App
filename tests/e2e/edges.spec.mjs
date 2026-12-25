@@ -4,7 +4,7 @@ import { LONG_NAME } from './fake-supabase.mjs';
 import { expect, once, start, test } from './fixtures.mjs';
 
 once();
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } }); // nothing is measured while it moves
 
 // `whole` pages run to the bar's right edge at every width; a form may stop early on a wide screen.
 const PAGES = [['/', true], ['/appointments/history', true], ['/notifications', true], ['/admin', true], ['/admin/doctors', true], ['/admin/patients', true], ['/auth/register', false]];

@@ -3,5 +3,5 @@ import { footerEdges } from './edges.mjs';
 import { once, test } from './fixtures.mjs';
 
 once();
-test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] }, reducedMotion: 'reduce' });
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] }, contextOptions: { reducedMotion: 'reduce' } });
 footerEdges();
