@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Loaded, useClinic } from './Clinic'
 import Segmented from './Segmented'
 import Sheet, { ConfirmSheet } from './Sheet'
+import { KEEP } from './StartForm'
 import { ErrorNote, Note } from './States'
 import { useToast } from './Toast'
 import { supabase } from '@/lib/supabase'
@@ -23,7 +24,15 @@ export function AdminFrame({ children }) {
             <h1>Your clinic</h1>
             <p className="lead">You are the admin of your own demo clinic.</p>
             <Segmented label="Clinic section" items={TABS} value={path === '/admin' ? TABS[0][0] : path} onChange={(href) => router.push(href)} />
-            {preview && <Note><p>This is sample data. Start a demo to change it.</p><Link className="btn btn-plain" href="/auth/register">Start demo</Link></Note>}
+            {preview && (
+                <div className="panel cta">
+                    <div>
+                        <strong>This is sample data. Start a demo to change it.</strong>
+                        <p className="muted small">{KEEP}</p>
+                    </div>
+                    <Link className="btn btn-primary" href="/auth/register">Start demo</Link>
+                </div>
+            )}
             {message && <ErrorNote>{message}</ErrorNote>}
             {children}
         </main>

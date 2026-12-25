@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <p className="demo-banner">Student demo with made-up people. Not a real health service. Do not enter real health information.</p>
+        <p className="demo-banner" data-notice>Student demo with made-up people. Not a real health service. Do not enter real health information.</p>
         <SessionProvider>
           <ClinicProvider>
             <ToastProvider>

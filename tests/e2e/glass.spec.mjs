@@ -1,4 +1,4 @@
-import { expectGlassContrast, expectSheetKeyboard, withoutBackdropFilter } from '../checks.mjs';
+import { expectBlur, expectGlassContrast, expectNoticeClear, expectScrollbars, expectSheetKeyboard, withoutBackdropFilter } from '../checks.mjs';
 import { expect, doctor, loaded, pickTomorrow, sheet, start, test } from './fixtures.mjs';
 
 const booking = async (page) => { await page.goto('/appointments/book?doctor_id=1'); await pickTomorrow(page); };
@@ -26,6 +26,8 @@ const SHEETS = {
   },
   'the cancel sheet': async (page) => { await start(page); await page.getByRole('button', { name: /^Cancel/ }).first().click(); },
   'the clinic filter': async (page) => { await start(page); await page.goto('/admin/doctors'); return '.segmented-shell'; },
+  'the move sheet': async (page) => { await start(page); await page.getByRole('link', { name: /^Move/ }).first().click(); },
+  'the check-in sheet': async (page) => { await start(page); await page.getByRole('link', { name: /^Check in/ }).click(); },
   'the doctor sheet': async (page) => { await start(page); await page.goto('/admin/doctors'); await page.getByRole('button', { name: 'Add doctor' }).click(); },
 };
 
@@ -52,6 +54,57 @@ for (const colorScheme of ['light', 'dark']) {
     });
   }
 }
+
+// The bars and menus, on the page they are on.
+const BARS = {
+  'the top bar': async (page) => { await page.goto('/'); await loaded(page); return 'header.top'; },
+  'the field filter': async (page) => { await page.goto('/'); await loaded(page); return '.filter-bar .segmented-shell'; },
+  'the tabs': async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/'); return 'nav.tabs'; },
+  'the notifications menu': async (page) => { await page.goto('/'); await page.getByRole('button', { name: /^Notifications/ }).click(); return '#bell-menu'; },
+  'the options menu': async (page) => { await page.goto('/'); await page.getByRole('button', { name: 'Display and demo options' }).click(); return '#display-menu'; },
+};
+for (const colorScheme of ['light', 'dark']) {
+  test.describe(`${colorScheme}: the glass still blurs when the lens cannot draw`, () => {
+    for (const [name, open] of Object.entries({ ...BARS, ...SHEETS })) {
+      test(`on ${name}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await expectBlur(page, (await open(page)) ?? 'dialog.sheet');
+      });
+    }
+  });
+}
+
+test('no page or sheet shows a raw scrollbar', async ({ page }) => {
+  await start(page);
+  for (const path of ['/', '/appointments/history', '/notifications', '/admin', '/admin/doctors', '/admin/patients', '/auth/register',
+    '/appointments/book?doctor_id=11']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await expectScrollbars(page);
+  }
+  await expect(sheet(page)).toContainText('Afternoon');
+  await page.goto('/appointments/history');
+  for (const name of [/^Move/, /^Check in/]) {
+    await page.getByRole('link', { name }).first().click();
+    await expectScrollbars(page);
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toBeHidden();
+  }
+  await page.getByRole('button', { name: /^Cancel/ }).first().click();
+  await expectScrollbars(page);
+  await page.goto('/admin/doctors');
+  await page.getByRole('button', { name: 'Add doctor' }).click();
+  await expectScrollbars(page);
+});
+
+test('the booking sheet stays below the demo notice', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [320, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/appointments/book?doctor_id=1');
+    await expect(sheet(page)).toContainText('Afternoon');
+    await expectNoticeClear(page);
+  }
+});
 
 test('keyboard: the booking sheet holds focus, Esc returns it', async ({ page }) => {
   await page.goto('/');

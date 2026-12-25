@@ -89,6 +89,52 @@ test('on a phone the filter fades at the window edge while there are more fields
   }
 });
 
+test('all three clinic sections fit on the smallest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/admin');
+  const scroller = page.locator('.segmented-scroll');
+  await expect(scroller).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('a visitor with a clinic gets a button back to it, not a bare link', async ({ page }) => {
+  await start(page);
+  await page.goto('/auth/register');
+  await expect(page.getByRole('link', { name: 'Continue to my clinic' })).toHaveClass(/btn-primary/);
+});
+
+test('every day of the strip is whole, and nothing in the sheet is struck through', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/appointments/book?doctor_id=1');
+    await expect(sheet(page).locator('.day')).toHaveCount(14);
+    const cut = await sheet(page).locator('.days').evaluate((strip) => {
+      const box = strip.getBoundingClientRect();
+      return [...strip.children].filter((d) => { const r = d.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).length;
+    });
+    expect(cut, `${width}px`).toBe(0);
+    for (const at of ['.slot span', '.slot small']) {
+      expect(await sheet(page).locator(at).evaluateAll((all) => all.filter((e) => getComputedStyle(e).textDecorationLine !== 'none').length), at).toBe(0);
+    }
+  }
+});
+
+test('the sample data notice has a primary button, and even space around the tabs', async ({ page }) => {
+  await page.goto('/admin');
+  const start = page.locator('.cta').getByRole('link', { name: 'Start demo' });
+  await expect(start).toHaveClass(/btn-primary/);
+  const lead = await page.locator('.lead').boundingBox(), tabs = await page.locator('.segmented-shell').boundingBox();
+  const panel = await page.locator('.cta').boundingBox();
+  expect(panel.y - (tabs.y + tabs.height)).toBeCloseTo(20, 0);
+  expect(tabs.y - (lead.y + lead.height)).toBeCloseTo(20, 0);
+});
+
+test('an unknown address shows the app, not a blank error page', async ({ page }) => {
+  const response = await page.request.get('/nothing-here');
+  expect(response.status()).toBe(404);
+  expect(await response.text()).toContain('Find a doctor');
+});
+
 test('links and images answer on every page', async ({ page, request }) => {
   await start(page);
   for (const path of ['/', '/appointments/history', '/notifications', '/admin', '/admin/doctors']) {

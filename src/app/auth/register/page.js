@@ -24,8 +24,9 @@ export default function Register() {
             <div className="panel">
                 {asleep || (session && !busy && !starting) ? (
                     <>
-                        <p><Link href="/appointments/history">{asleep ? 'Look at the sample data' : 'You already have a demo clinic. Continue to it'}</Link></p>
+                        <p>{asleep ? 'The demo cannot be started right now.' : 'You already have a demo clinic.'}</p>
                         <p className="small">{KEEP}</p>
+                        <Link className="btn btn-primary big" href="/appointments/history">{asleep ? 'Look at the sample data' : 'Continue to my clinic'}</Link>
                     </>
                 ) : <StartForm onName={onName} disabled={loading} />}
             </div>

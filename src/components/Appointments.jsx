@@ -66,7 +66,7 @@ export default function Appointments() {
                         {next ? (
                             <section className="next" aria-labelledby="next-title">
                                 <p className="muted">Next, {status(next).toLowerCase()}</p>
-                                <h2 id="next-title">{longDay(next.date)} at {hm(next.time)}</h2>
+                                <h2 id="next-title">{longDay(next.date)} at&nbsp;{hm(next.time)}</h2>
                                 <p>{next.type} with {next.doctor?.name}, {next.location}</p>
                                 {!canCheckIn(next) && <p className="muted">Check in opens on {longDay(next.date)}, the day of the appointment.</p>}
                                 <Actions a={next} {...props} />
