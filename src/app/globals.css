@@ -112,6 +112,7 @@ a.row-item .grow, .row-item.off .grow { flex-basis: 0; }
 .table th:first-child, .table td:first-child { padding-left: 20px; }
 .table .btn { padding: 0 14px; }
 .table .actions { flex-wrap: nowrap; }
+.switch:disabled { opacity: .45; cursor: default; }
 .tap { display: inline-grid; place-items: center; min-width: 52px; min-height: 44px; }
 @media (max-width: 1100px) {
   .table { display: block; background: none; box-shadow: none; }

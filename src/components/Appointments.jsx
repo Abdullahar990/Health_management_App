@@ -17,7 +17,8 @@ export function status(a) {
 }
 
 function Actions({ a, off, onCancel }) {
-    if (!canReschedule(a)) return null
+    // A visit that is over can be neither moved nor cancelled.
+    if (!canReschedule(a) || a.date < isoDay()) return null
     const about = `${a.type}, ${shortDay(a.date)}`
     return (
         <div className="actions">

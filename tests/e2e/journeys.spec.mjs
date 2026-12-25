@@ -130,3 +130,23 @@ test('a selection that ends outside the sheet does not close it, a press outside
   await page.mouse.click(3, 3);
   await expect(sheet(page)).toHaveCount(0);
 });
+
+test('without a demo the clinic can be looked at, and nothing invites a change that cannot be saved', async ({ page }) => {
+  await page.goto('/admin/doctors');
+  await expect(page.getByRole('button', { name: 'Add doctor' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^Edit Dr\. Sample Amin/ })).toBeDisabled();
+  const off = page.getByRole('switch', { name: 'Dr. Sample Amin available' });
+  await expect(off).toBeDisabled();
+  expect(Number(await off.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.6);
+});
+
+test('a visit that is over offers no Move and no Cancel', async ({ page, db }) => {
+  await start(page);
+  const clinic = [...db.clinics.values()].at(-1);
+  clinic.appointments.push({ id: 900, patient_id: clinic.patients.find((p) => p.is_visitor).id, doctor_id: clinic.doctors[0].id, type: 'Vaccination', location: 'North Clinic', date: '2020-01-08', time: '09:00:00', status: 'scheduled' });
+  await page.reload();
+  const over = page.getByRole('listitem').filter({ hasText: 'Vaccination' });
+  await expect(over).toContainText('Past');
+  await expect(over.getByRole('link')).toHaveCount(0);
+  await expect(over.getByRole('button')).toHaveCount(0);
+});
