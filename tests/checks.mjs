@@ -11,7 +11,7 @@ import AxeBuilder from '@axe-core/playwright';
 export const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 
 // Springs, fades and theme changes end before anything is measured. Endless animations are left alone.
-const settle = (page) => page.evaluate(async () => {
+export const settle = (page) => page.evaluate(async () => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
 });

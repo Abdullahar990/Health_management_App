@@ -55,8 +55,7 @@ It now has no server code of its own and no passwords.
 
 ## Limits
 
-- Half-hour slots from 09:00 to 16:30, up to 180 days ahead. The database counts days in UTC, so west of UTC
-  the current day can no longer be booked in the evening.
+- Half-hour slots from 09:00 to 16:30, up to 180 days ahead.
 - Up to 50 doctors and 50 appointments per clinic.
 - Anonymous sign-ins are limited per network (30 an hour).
 - No email or SMS messages.

@@ -1,5 +1,5 @@
 // Things that should line up, measured. Used with hidden and with visible scrollbars.
-import { WIDTHS } from '../checks.mjs';
+import { settle, WIDTHS } from '../checks.mjs';
 import { expect, sheet, start, test } from './fixtures.mjs';
 
 // The footer button ends where the day grid ends, on both sides.
@@ -9,6 +9,7 @@ export function footerEdges() {
     const measure = async (name) => {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
+        await settle(page); // also with reduced motion the sheet starts smaller, for one frame
         const days = await sheet(page).locator('.days').boundingBox();
         const button = await sheet(page).locator('.sheet-foot .btn').boundingBox();
         expect(button.x, `${name} ${width}px left`).toBeCloseTo(days.x, 0);
