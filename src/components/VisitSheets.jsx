@@ -56,7 +56,7 @@ function Move({ appointment, data, close, title, asleep, off, message, setMessag
     const submit = async (e) => {
         e.preventDefault()
         if (!isOpen(slot.date, slot.time)) return setMessage(PASSED)
-        if (await run(supabase.rpc('reschedule', { p_id: appointment.id, p_date: slot.date, p_time: slot.time }))) {
+        if (await run(supabase.rpc('reschedule', { p_id: appointment.id, p_date: slot.date, p_time: slot.time, p_offset: new Date().getTimezoneOffset() }))) {
             toast(`Moved to ${shortDay(slot.date)}, ${slot.time}.`)
             close()
         }

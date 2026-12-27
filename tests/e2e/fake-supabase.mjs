@@ -9,6 +9,7 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const problem = (message) => ({ status: 400, body: { code: 'P0001', message } });
 const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const TAKEN = 'That time is already taken. Choose another slot.';
+const RELOAD = 'Reload the page and try again.';
 
 export function fakeSupabase({ long = false } = {}) {
   const db = { clinics: new Map() };
@@ -40,7 +41,8 @@ export function fakeSupabase({ long = false } = {}) {
       db.clinics.set(me, rows);
       return { status: 204 };
     },
-    book(me, { p_doctor, p_type, p_location, p_date, p_time }) {
+    book(me, { p_doctor, p_type, p_location, p_date, p_time, p_offset }) {
+      if (!Number.isInteger(p_offset)) return problem(RELOAD);
       const clinic = db.clinics.get(me);
       const doctor = clinic.doctors.find((d) => d.id === p_doctor && d.available);
       if (!doctor) return problem('This doctor is not available.');
@@ -51,7 +53,8 @@ export function fakeSupabase({ long = false } = {}) {
       notify(clinic, 'booking', `Booked with ${doctor.name} on ${p_date} at ${p_time}.`);
       return { body: id };
     },
-    reschedule(me, { p_id, p_date, p_time }) {
+    reschedule(me, { p_id, p_date, p_time, p_offset }) {
+      if (!Number.isInteger(p_offset)) return problem(RELOAD);
       const clinic = db.clinics.get(me);
       const row = clinic.appointments.find((a) => a.id === p_id);
       if (!row) return problem('Appointment not found.');

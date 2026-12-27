@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test": "node --test tests/slots.test.mjs tests/booking.test.mjs",
     "test:e2e": "playwright test",
-    "test:rls": "node --env-file=.env.local --test tests/rls.test.mjs"
+    "test:rls": "node --env-file=.env.local --test tests/rls.test.mjs tests/check-slot.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

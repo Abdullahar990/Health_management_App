@@ -70,7 +70,7 @@ function Booking({ doctor, hold, close }) {
 
     const book = async (doctorId) => {
         if (late()) return
-        const ok = await run(supabase.rpc('book', { p_doctor: doctorId, p_type: type, p_location: location, p_date: slot.date, p_time: slot.time }))
+        const ok = await run(supabase.rpc('book', { p_doctor: doctorId, p_type: type, p_location: location, p_date: slot.date, p_time: slot.time, p_offset: new Date().getTimezoneOffset() }))
         setStep(ok ? 'done' : 'pick')
         if (ok) setBooked({ date: slot.date, time: slot.time, type, location })
     }

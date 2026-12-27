@@ -8,18 +8,14 @@ export function isoDay(now = new Date(), plus = 0) {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-// The database accepts its own UTC day up to 180 days later, so stay inside that and the visitor's calendar.
-export function dateLimits(now = new Date()) {
-  const [first, second] = [isoDay(now), now.toISOString().slice(0, 10)].sort();
-  const [y, m, d] = first.split('-').map(Number);
-  return { min: second, max: isoDay(new Date(y, m - 1, d), 180) };
-}
+// Counted on the visitor's own calendar, as the database does.
+export const dateLimits = (now = new Date()) => ({ min: isoDay(now), max: isoDay(now, 180) });
 // For today, only the slots that have not started yet. A day that is over has none.
 export const openSlots = (date, now = new Date()) => {
   if (date < isoDay(now)) return [];
   return date === isoDay(now) ? SLOTS.filter((s) => s > now.toTimeString().slice(0, 5)) : SLOTS;
 };
-// Asked again when the form is sent: the database accepts times that have passed today.
+// Asked again when the form is sent. The database checks it too, with the visitor's offset from UTC.
 export const isOpen = (date, time, now = new Date()) => openSlots(date, now).includes(time);
 export const PASSED = 'That time has passed. Choose another one.';
 export const hm = (time) => time.slice(0, 5);

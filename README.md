@@ -32,7 +32,7 @@ Needs Node 26 and a Supabase project.
   glass, against a fake database in memory. Locally it uses the installed Chrome.
 - GitHub Actions also runs Firefox, WebKit, screenshot comparisons, Lighthouse, and the security rules and one real
   journey on a throwaway local Supabase built from `supabase/migrations/`.
-- `npm run test:rls` checks the security rules against the database in `.env.local` and creates anonymous accounts.
+- `npm run test:rls` checks the security and booking rules against the database in `.env.local` and creates anonymous accounts.
 
 ## Database (schema `health`)
 
@@ -45,7 +45,8 @@ Needs Node 26 and a Supabase project.
 | `notifications` | welcome, booking, reschedule and check-in messages |
 
 Row Level Security limits every row to the account that owns it. Appointments are created and changed only
-through the functions `book`, `reschedule` and `check_in`; `start_demo` builds the clinic.
+through the functions `book`, `reschedule` and `check_in`; `start_demo` builds the clinic. `book` and `reschedule`
+refuse a time that has passed on the visitor's clock: the app sends its offset from UTC, the database uses its own time.
 
 ## What changed
 

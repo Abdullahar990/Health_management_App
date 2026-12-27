@@ -44,3 +44,22 @@ test('the next free time moves on while the page stays open', async ({ page }) =
   await page.clock.fastForward('01:30');
   await expect(doctor(page, 'Amin')).toContainText('Next free: Today, 10:00');
 });
+
+test.describe('in Kolkata', () => {
+  test.use({ timezoneId: 'Asia/Kolkata' });
+  test('booking and moving tell the database the visitor\'s offset from UTC', async ({ page }) => {
+    await start(page);
+    await page.goto('/');
+    await doctor(page, 'Amin').click();
+    await time(page, '15:30').check(); // it is 14:59
+    const booked = page.waitForRequest(/rpc\/book$/);
+    await sheet(page).getByRole('button', { name: /^Book / }).click();
+    expect((await booked).postDataJSON()).toMatchObject({ p_date: '2027-01-15', p_time: '15:30', p_offset: -330 });
+    await sheet(page).getByRole('button', { name: 'See my appointments' }).click();
+    await page.getByRole('link', { name: /^Move/ }).first().click();
+    await time(page, '16:00').check();
+    const moved = page.waitForRequest(/rpc\/reschedule$/);
+    await sheet(page).getByRole('button', { name: /^Move to/ }).click();
+    expect((await moved).postDataJSON()).toMatchObject({ p_date: '2027-01-15', p_time: '16:00', p_offset: -330 });
+  });
+});

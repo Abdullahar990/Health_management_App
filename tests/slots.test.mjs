@@ -42,23 +42,28 @@ test('next appointment is the soonest open one from today on', () => {
   assert.equal(nextAppointment([rows[1]], now), undefined);
 });
 
-// Fixed instants in a named zone: the database counts days in UTC.
+// Fixed instants in a named zone. The visitor's own calendar counts, not UTC's.
 const at = (zone, instant) => { process.env.TZ = zone; return new Date(instant); };
 
-test('Los Angeles in the evening: the database is already on tomorrow', () => {
+test('Los Angeles in the evening: UTC is already on tomorrow', () => {
   const evening = at('America/Los_Angeles', '2026-12-24T03:00:00Z'); // 23 Dec, 19:00
-  assert.deepEqual(dateLimits(evening), { min: '2026-12-24', max: '2027-06-21' });
+  assert.deepEqual(dateLimits(evening), { min: '2026-12-23', max: '2027-06-21' });
   assert.ok(canCheckIn(row('2026-12-23'), evening));
   assert.deepEqual(openSlots('2026-12-23', evening), []);
   assert.equal(openSlots('2026-12-24', evening).length, 16);
 });
 
-test('Lahore at 02:00: the database is still on yesterday', () => {
+test('Lahore at 02:00: UTC is still on yesterday', () => {
   const night = at('Asia/Karachi', '2026-12-22T21:00:00Z'); // 23 Dec, 02:00
-  assert.deepEqual(dateLimits(night), { min: '2026-12-23', max: '2027-06-20' });
+  assert.deepEqual(dateLimits(night), { min: '2026-12-23', max: '2027-06-21' });
   assert.ok(canCheckIn(row('2026-12-23'), night));
   assert.ok(!canCheckIn(row('2026-12-22'), night));
   assert.equal(openSlots('2026-12-23', night).length, 16);
+});
+
+test('the last slot stays open west of UTC after UTC midnight', () => {
+  const afternoon = at('America/Los_Angeles', '2026-12-24T00:05:00Z'); // 23 Dec, 16:05
+  assert.deepEqual(openSlots(dateLimits(afternoon).min, afternoon), ['16:30']);
 });
 
 test('slots that have started today are not offered', () => {
